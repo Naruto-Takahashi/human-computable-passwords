@@ -13,3 +13,5 @@ accelerate
 datasets
 pypdf
 pdfminer.six
+galois
+ortools
