@@ -52,6 +52,7 @@ test:
 	$(PY) src/hcp/algorithms.py
 	$(PY) tests/check_algorithm_texts.py
 	.venv/bin/python tests/check_gauss_attack.py   # galois・ortools は .venv にだけ入れている
+	.venv/bin/python tests/check_R2.py
 	$(PY) tools/check_docs.py
 	$(PY) tools/check_math.py
 	$(PY) experiments/info_limit.py --algorithm func_pow --n_shots 60 --key_seeds 0 \
