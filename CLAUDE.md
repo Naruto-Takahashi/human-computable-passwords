@@ -97,6 +97,8 @@ GitHub の markdown は数式の中身にも手を入れるため，素直に書
 - 体裁は Typst の `js` パッケージに任せ，独自の装飾を足さない。変更が要るときは
   `docs/reports/template.typ` の `js.with(...)` で行い，理由をコメントに残す
 - ビルドは `make report-latest`，確認は `make report-live`
+- **MacBook へ送る（Taildrop）PDF のファイル名は `週次研究報告_高橋_MMDD.pdf`**（例: `週次研究報告_高橋_1119.pdf`）。
+  送信用にコピーしてリネームし，リポジトリ内の `weekly_report_YYYYMMDD.*` の名前は変えない
 
 ---
 
