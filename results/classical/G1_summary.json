@@ -1,0 +1,261 @@
+{
+ "csp_f13_26_c2": {
+  "n": 20,
+  "median": 100.0,
+  "censored": 0
+ },
+ "csp_f13_104_rand104": {
+  "n": 5,
+  "median": null,
+  "censored": 5
+ },
+ "csp_f22_26_c2": {
+  "n": 20,
+  "median": 225.0,
+  "censored": 0
+ },
+ "csp_f22_30_balanced": {
+  "n": 10,
+  "median": 422.5,
+  "censored": 0
+ },
+ "csp_f22_30_random": {
+  "n": 10,
+  "median": 761.0,
+  "censored": 0
+ },
+ "csp_f22_30_skewed": {
+  "n": 10,
+  "median": 761.0,
+  "censored": 0
+ },
+ "csp_f22_104_rand104": {
+  "n": 5,
+  "median": null,
+  "censored": 5
+ },
+ "ge_f13_26_c2": {
+  "n": 200,
+  "median": 519.0,
+  "censored": 0
+ },
+ "ge_f13_30_balanced": {
+  "n": 200,
+  "median": 720.0,
+  "censored": 0
+ },
+ "ge_f13_30_random": {
+  "n": 200,
+  "median": 720.0,
+  "censored": 0
+ },
+ "ge_f13_30_skewed": {
+  "n": 200,
+  "median": 864.0,
+  "censored": 0
+ },
+ "ge_f13_104_rand104": {
+  "n": 20,
+  "median": 11827.5,
+  "censored": 0
+ },
+ "ge_f13_104_twin": {
+  "n": 50,
+  "median": 12903.0,
+  "censored": 0
+ },
+ "ge_f22_26_c2": {
+  "n": 200,
+  "median": 7436.0,
+  "censored": 0
+ },
+ "ge_f22_30_balanced": {
+  "n": 200,
+  "median": 12389.0,
+  "censored": 0
+ },
+ "ge_f22_30_random": {
+  "n": 200,
+  "median": 12389.0,
+  "censored": 0
+ },
+ "ge_f22_30_skewed": {
+  "n": 200,
+  "median": 12389.0,
+  "censored": 0
+ },
+ "ge_f22_104_rand104": {
+  "n": 20,
+  "median": 798724.0,
+  "censored": 0
+ },
+ "ge_f22_104_twin": {
+  "n": 50,
+  "median": 798724.0,
+  "censored": 0
+ },
+ "range_f13_26_c2": true,
+ "range_f22_26_c2": true,
+ "range_f13_30_balanced": true,
+ "range_f13_30_random": true,
+ "range_f13_30_skewed": true,
+ "range_f22_30_balanced": true,
+ "range_f22_30_random": true,
+ "range_f22_30_skewed": true,
+ "range_f13_104_rand104": true,
+ "range_f13_104_twin": true,
+ "H-G1b_f13": {
+  "median": 519.0,
+  "ci": [
+   519.0,
+   623.0
+  ],
+  "ratio": 0.012975,
+  "ratio_ci": [
+   0.012975,
+   0.015575
+  ],
+  "judgment": "桁違い（比の上限が 0.1 以下）"
+ },
+ "H-G1b_f22": {
+  "median": 7436.0,
+  "ci": [
+   7436.0,
+   8924.0
+  ],
+  "ratio": 0.1859,
+  "ratio_ci": [
+   0.1859,
+   0.2231
+  ],
+  "judgment": "数倍少ない（0.1 超 0.5 未満）"
+ },
+ "H-G1c_f13": {
+  "median": 100.0,
+  "ci": [
+   100.0,
+   100.0
+  ],
+  "ratio": 0.0025,
+  "ratio_ci": [
+   0.0025,
+   0.0025
+  ],
+  "judgment": "桁違い（比の上限が 0.1 以下）"
+ },
+ "H-G1c_f22": {
+  "median": 225.0,
+  "ci": [
+   225.0,
+   338.0
+  ],
+  "ratio": 0.005625,
+  "ratio_ci": [
+   0.005625,
+   0.00845
+  ],
+  "judgment": "桁違い（比の上限が 0.1 以下）"
+ },
+ "H-G1a_f13_balanced_random": {
+  "median_log_ratio": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "equivalent": true,
+  "within_one_step": 0.77
+ },
+ "H-G1a_f13_balanced_skewed": {
+  "median_log_ratio": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "equivalent": true,
+  "within_one_step": 0.695
+ },
+ "H-G1a_f13_random_skewed": {
+  "median_log_ratio": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "equivalent": true,
+  "within_one_step": 0.665
+ },
+ "H-G1a_f22_balanced_random": {
+  "median_log_ratio": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "equivalent": true,
+  "within_one_step": 0.34
+ },
+ "H-G1a_f22_balanced_skewed": {
+  "median_log_ratio": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "equivalent": true,
+  "within_one_step": 0.335
+ },
+ "H-G1a_f22_random_skewed": {
+  "median_log_ratio": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ],
+  "equivalent": true,
+  "within_one_step": 0.32
+ },
+ "N104_f13": {
+  "ge_median": 11827.5,
+  "csp_unsolved": 5,
+  "csp_n": 5
+ },
+ "N104_f22": {
+  "ge_median": 798724.0,
+  "csp_unsolved": 5,
+  "csp_n": 5
+ },
+ "slope_f13": 2.3179140941539624,
+ "slope_f22": 3.373513241923649,
+ "csp_N30_balanced": [
+  150,
+  225,
+  225,
+  338,
+  338,
+  507,
+  761,
+  761,
+  1142,
+  1713
+ ],
+ "csp_N30_random": [
+  150,
+  225,
+  338,
+  507,
+  761,
+  761,
+  761,
+  761,
+  1713,
+  1713
+ ],
+ "csp_N30_skewed": [
+  150,
+  225,
+  507,
+  507,
+  761,
+  761,
+  761,
+  761,
+  1142,
+  1142
+ ]
+}

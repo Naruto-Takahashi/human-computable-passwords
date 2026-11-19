@@ -153,7 +153,7 @@ def main():
     if a.stage == "all":
         raise SystemExit("--stage は ge か csp（並列数が違うので別々に回す）")
     T = tasks_ge() if a.stage == "ge" else tasks_csp()
-    a.jobs = a.jobs or (16 if a.stage == "ge" else 2)
+    a.jobs = a.jobs or (20 if a.stage == "ge" else 2)
     if a.smoke:
         seen, S = set(), []
         for t in T:
