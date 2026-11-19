@@ -8,6 +8,7 @@ import collections
 import glob
 import json
 import os
+import sys
 
 import numpy as np
 
@@ -17,6 +18,8 @@ TRANSFORMER = 40_000            # Transformer の離陸する観測数（C1: 8,0
 GRID_STEP = np.log(1.2)         # G1 の格子の1点分
 B = 10_000
 rng = np.random.default_rng(20261119)
+FIG = os.path.join(REPO, "docs/reports/figures/g1_classical.svg")
+sys.path.insert(0, os.path.join(REPO, "tools"))
 
 # 事前のシミュレーションの 5%点・95%点（experiments/sim_G1_rank.py，設計の表）。範囲は ×1.5 に広げて照合する
 SIM = {("f13", 26): (430, 890), ("f22", 26): (5500, 11600), ("f13", 30): (620, 1280),
@@ -141,6 +144,41 @@ def main():
         out[f"csp_N30_{arm}"] = s
 
     json.dump(out, open(os.path.join(REPO, "results/classical/G1_summary.json"), "w"), ensure_ascii=False, indent=1)
+    figure(R)
+
+
+def figure(R):
+    """N=26 の2関数について，素直なガウス消去（200観測列）と CSP（20組）の m* の分布を，Transformer の離陸（40,000件）と並べる。"""
+    import matplotlib.pyplot as plt
+    from palette import LIGHT, INK2, AXIS, matplotlib_rc
+    plt.rcParams.update(matplotlib_rc())
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.6), sharey=True)
+    jr = np.random.default_rng(3)
+    rows = [("素直なガウス消去（200観測列）", "ge", LIGHT[0]), ("CSP ソルバー（20組）", "csp", LIGHT[1])]
+    for ax, fn, title in zip(axes, ("f13", "f22"), ("$f_{1,3}$（$N=26$）", "$f_{2,2}$（$N=26$）")):
+        for yi, (label, st, col) in enumerate(rows):
+            x = np.array([val(r) for r in R[(st, fn, 26, "c2")]])
+            ax.scatter(x, yi + jr.uniform(-0.18, 0.18, len(x)), s=7, color=col, alpha=0.5, linewidths=0)
+            ax.plot([np.median(x)] * 2, [yi - 0.3, yi + 0.3], color=col, lw=2)
+            ax.text(np.median(x) * 1.15, yi + 0.33, f"{np.median(x):,.0f}", fontsize=7.5, color=INK2)
+        ax.axvline(TRANSFORMER, color=INK2, lw=0.9, ls="--")
+        ax.text(TRANSFORMER * 0.85, 1.55, "Transformer が離陸\n（40,000件）", fontsize=7.5, color=INK2, ha="right", va="top")
+        ax.set_xscale("log")
+        ax.set_xlim(60, 120000)
+        ax.set_ylim(-0.6, 1.6)
+        ax.set_title(title, fontsize=9)
+        ax.set_xlabel("鍵を求めるのに要した観測数 $m^*$")
+        ax.set_yticks(range(len(rows)))
+        ax.set_yticklabels([r[0] for r in rows])
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+        ax.tick_params(color=AXIS)
+    fig.text(0.5, -0.05, "点＝1組（観測列または（鍵，観測列）），太線＝中央値，破線＝Transformer の離陸する観測数。古典攻撃は $f$ を知り，Transformer は知らない",
+             ha="center", fontsize=7.5, color=INK2)
+    fig.tight_layout()
+    os.makedirs(os.path.dirname(FIG), exist_ok=True)
+    fig.savefig(FIG, bbox_inches="tight")
+    print(f"図: {FIG}")
 
 
 if __name__ == "__main__":
