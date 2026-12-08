@@ -1,0 +1,531 @@
+{
+ "rule": "I1 >= t50 なら離陸と予測。t50 は R2A（較正30本，初期値700・701）の Youden 最大（R1 と同じ規則）",
+ "min_each_cal": 4,
+ "min_each_test": 3,
+ "functions": {
+  "f22": {
+   "n_cal": 30,
+   "cal_takeoff": 10,
+   "gate1": true,
+   "threshold": 0.01843114719231489,
+   "youden": 0.8500000000000001,
+   "correct": 28,
+   "interval": [
+    0.015243288263099064,
+    0.02228568934480757
+   ],
+   "n_ties": 1,
+   "n_test_above": 12,
+   "n_test_below": 18,
+   "gate2": true,
+   "run_B": true,
+   "reason": null,
+   "algorithm": "func_22_k50",
+   "t26": 0.02831005619476391,
+   "test_keys": [
+    {
+     "key_seed": 82000000,
+     "stratum": 5,
+     "I1": 0.01171471112942335,
+     "base_exp": 0.10278400000000001,
+     "entropy": 3.147879865990438,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000001,
+     "stratum": 7,
+     "I1": 0.023517693558666508,
+     "base_exp": 0.10357600000000003,
+     "entropy": 3.104067294283569,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000002,
+     "stratum": 5,
+     "I1": 0.009542852233586085,
+     "base_exp": 0.10229600000000001,
+     "entropy": 3.1708813799398334,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000003,
+     "stratum": 2,
+     "I1": 0.002318810655364434,
+     "base_exp": 0.10084800000000001,
+     "entropy": 3.249724251720435,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000004,
+     "stratum": 4,
+     "I1": 0.005427714100745273,
+     "base_exp": 0.101064,
+     "entropy": 3.191789011092169,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000005,
+     "stratum": 5,
+     "I1": 0.011183410533591953,
+     "base_exp": 0.10252800000000001,
+     "entropy": 3.1859791299831026,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000007,
+     "stratum": 6,
+     "I1": 0.0205911271974224,
+     "base_exp": 0.10444800000000001,
+     "entropy": 3.1490097013438167,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000008,
+     "stratum": 1,
+     "I1": 0.0014484101076828182,
+     "base_exp": 0.100352,
+     "entropy": 3.2686345734705733,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000009,
+     "stratum": 3,
+     "I1": 0.0033540698738092622,
+     "base_exp": 0.10118400000000001,
+     "entropy": 3.2198490002539666,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000010,
+     "stratum": 7,
+     "I1": 0.03966095530015057,
+     "base_exp": 0.10735200000000003,
+     "entropy": 3.0284930703645583,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000012,
+     "stratum": 4,
+     "I1": 0.006742381959218946,
+     "base_exp": 0.10185600000000002,
+     "entropy": 3.1798490002539666,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000013,
+     "stratum": 6,
+     "I1": 0.021741813216345385,
+     "base_exp": 0.10493599999999999,
+     "entropy": 3.1287670532231497,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000015,
+     "stratum": 4,
+     "I1": 0.00511566660645002,
+     "base_exp": 0.101704,
+     "entropy": 3.2138570720473734,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000017,
+     "stratum": 2,
+     "I1": 0.001594695226991849,
+     "base_exp": 0.100776,
+     "entropy": 3.2563710124288296,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000018,
+     "stratum": 3,
+     "I1": 0.003418943618487713,
+     "base_exp": 0.10115200000000002,
+     "entropy": 3.207726942318237,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000019,
+     "stratum": 6,
+     "I1": 0.02036423280318722,
+     "base_exp": 0.10362400000000001,
+     "entropy": 3.073927823600381,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000020,
+     "stratum": 2,
+     "I1": 0.0018387172896425774,
+     "base_exp": 0.10057600000000003,
+     "entropy": 3.24572963291604,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000028,
+     "stratum": 8,
+     "I1": 0.04264325083703602,
+     "base_exp": 0.11015199999999999,
+     "entropy": 2.9930043201482115,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000032,
+     "stratum": 0,
+     "I1": 0.0004993556936558896,
+     "base_exp": 0.10022400000000001,
+     "entropy": 3.2855881298100256,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000033,
+     "stratum": 3,
+     "I1": 0.004147753582376623,
+     "base_exp": 0.10142400000000001,
+     "entropy": 3.227601311512057,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000036,
+     "stratum": 0,
+     "I1": 0.0006384155973333527,
+     "base_exp": 0.10035200000000002,
+     "entropy": 3.293857072047374,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000043,
+     "stratum": 0,
+     "I1": 0.0005904026427741016,
+     "base_exp": 0.10033599999999998,
+     "entropy": 3.2923763936244343,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000058,
+     "stratum": 7,
+     "I1": 0.03670002194302091,
+     "base_exp": 0.10723200000000002,
+     "entropy": 3.073004320148211,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000063,
+     "stratum": 1,
+     "I1": 0.0011858329157075076,
+     "base_exp": 0.10056799999999999,
+     "entropy": 3.2759251330025787,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000074,
+     "stratum": 1,
+     "I1": 0.001107374918945414,
+     "base_exp": 0.100472,
+     "entropy": 3.2676561907652304,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 82000078,
+     "stratum": 8,
+     "I1": 0.05789275245535963,
+     "base_exp": 0.10904799999999999,
+     "entropy": 2.9770969833716334,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000094,
+     "stratum": 8,
+     "I1": 0.06216168033307046,
+     "base_exp": 0.11052000000000001,
+     "entropy": 3.0239851221643765,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000817,
+     "stratum": 9,
+     "I1": 0.084143926353061,
+     "base_exp": 0.11457600000000001,
+     "entropy": 3.063981820580905,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82000942,
+     "stratum": 9,
+     "I1": 0.1054721376610388,
+     "base_exp": 0.11616,
+     "entropy": 2.841999233328364,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 82001210,
+     "stratum": 9,
+     "I1": 0.07345679377476388,
+     "base_exp": 0.113712,
+     "entropy": 3.0021101419848883,
+     "predict_takeoff": true
+    }
+   ]
+  },
+  "f13": {
+   "n_cal": 30,
+   "cal_takeoff": 7,
+   "gate1": true,
+   "threshold": 0.0008660926784581711,
+   "youden": 0.7391304347826086,
+   "correct": 24,
+   "interval": [
+    0.0007133162592842801,
+    0.0010515903961469952
+   ],
+   "n_ties": 1,
+   "n_test_above": 15,
+   "n_test_below": 15,
+   "gate2": true,
+   "run_B": true,
+   "reason": null,
+   "algorithm": "func_13_k50",
+   "t26": 0.002583709329356339,
+   "test_keys": [
+    {
+     "key_seed": 83000000,
+     "stratum": 3,
+     "I1": 0.00011966886594727555,
+     "base_exp": 0.10017424000000003,
+     "entropy": 3.2277976938712447,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000001,
+     "stratum": 2,
+     "I1": 6.861929123003208e-05,
+     "base_exp": 0.10013120000000003,
+     "entropy": 3.2570148112524406,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000002,
+     "stratum": 2,
+     "I1": 4.62410929262802e-05,
+     "base_exp": 0.10008832000000001,
+     "entropy": 3.240756631406302,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000003,
+     "stratum": 8,
+     "I1": 0.013227175177557449,
+     "base_exp": 0.10378959999999998,
+     "entropy": 3.137069690505614,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000004,
+     "stratum": 5,
+     "I1": 0.001058013445803585,
+     "base_exp": 0.1008128,
+     "entropy": 3.1602400004270432,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000005,
+     "stratum": 4,
+     "I1": 0.0004108165603899927,
+     "base_exp": 0.10037440000000003,
+     "entropy": 3.1954633812764937,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000006,
+     "stratum": 5,
+     "I1": 0.0008947759670143718,
+     "base_exp": 0.10079808000000001,
+     "entropy": 3.138688570451097,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000007,
+     "stratum": 2,
+     "I1": 4.886640983370327e-05,
+     "base_exp": 0.10009824000000003,
+     "entropy": 3.2505611313197638,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000009,
+     "stratum": 3,
+     "I1": 0.00016643982736885832,
+     "base_exp": 0.10025824000000001,
+     "entropy": 3.219205201430355,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000010,
+     "stratum": 0,
+     "I1": 1.4294386876390064e-05,
+     "base_exp": 0.10004191999999999,
+     "entropy": 3.2807566314063017,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000011,
+     "stratum": 8,
+     "I1": 0.009020997629573646,
+     "base_exp": 0.10291776,
+     "entropy": 2.9008273829593096,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000012,
+     "stratum": 1,
+     "I1": 2.816927207183184e-05,
+     "base_exp": 0.10007856,
+     "entropy": 3.270115251893513,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000013,
+     "stratum": 3,
+     "I1": 0.00015750605376130267,
+     "base_exp": 0.10021824,
+     "entropy": 3.2457296329160403,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000014,
+     "stratum": 6,
+     "I1": 0.0019207891754331463,
+     "base_exp": 0.10104768,
+     "entropy": 3.0110777622990215,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000017,
+     "stratum": 5,
+     "I1": 0.0010033959650876945,
+     "base_exp": 0.10062319999999998,
+     "entropy": 3.2261206330891175,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000023,
+     "stratum": 4,
+     "I1": 0.0003301548431386969,
+     "base_exp": 0.10033856000000002,
+     "entropy": 3.1987593220041046,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000025,
+     "stratum": 4,
+     "I1": 0.00023446475346267093,
+     "base_exp": 0.10028416000000001,
+     "entropy": 3.229275070710713,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000028,
+     "stratum": 6,
+     "I1": 0.0018200980394404986,
+     "base_exp": 0.10109776,
+     "entropy": 3.043215692534585,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000029,
+     "stratum": 6,
+     "I1": 0.0014748198536405077,
+     "base_exp": 0.10091696,
+     "entropy": 3.1449041738828973,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000033,
+     "stratum": 7,
+     "I1": 0.005143323649555942,
+     "base_exp": 0.10300480000000001,
+     "entropy": 2.928102070191481,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000038,
+     "stratum": 7,
+     "I1": 0.004476564284908502,
+     "base_exp": 0.10186176000000001,
+     "entropy": 3.1039851221643766,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000045,
+     "stratum": 1,
+     "I1": 2.804002798351135e-05,
+     "base_exp": 0.1000896,
+     "entropy": 3.262824692361507,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000047,
+     "stratum": 8,
+     "I1": 0.008721846807555167,
+     "base_exp": 0.10302656000000002,
+     "entropy": 3.021030614264893,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000063,
+     "stratum": 7,
+     "I1": 0.005403611029943356,
+     "base_exp": 0.10227663999999999,
+     "entropy": 3.068716745589766,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000066,
+     "stratum": 1,
+     "I1": 2.5303250709374225e-05,
+     "base_exp": 0.10005056000000001,
+     "entropy": 3.266957512688446,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000088,
+     "stratum": 0,
+     "I1": 1.0137987802583126e-05,
+     "base_exp": 0.10002432000000001,
+     "entropy": 3.280756631406302,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000089,
+     "stratum": 0,
+     "I1": 7.399509909689073e-06,
+     "base_exp": 0.10001984,
+     "entropy": 3.280756631406302,
+     "predict_takeoff": false
+    },
+    {
+     "key_seed": 83000378,
+     "stratum": 9,
+     "I1": 0.025185628029209983,
+     "base_exp": 0.10652912000000002,
+     "entropy": 2.9799038795071393,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000514,
+     "stratum": 9,
+     "I1": 0.02231259966206789,
+     "base_exp": 0.1060512,
+     "entropy": 2.884138045836577,
+     "predict_takeoff": true
+    },
+    {
+     "key_seed": 83000703,
+     "stratum": 9,
+     "I1": 0.021430409560128538,
+     "base_exp": 0.10545920000000003,
+     "entropy": 2.9987593220041044,
+     "predict_takeoff": true
+    }
+   ]
+  }
+ }
+}
