@@ -26,7 +26,8 @@ HERE = os.path.join(ROOT, "tools", "math_check")
 def collect() -> list[dict]:
     items = []
     files = [p for p in glob.glob(os.path.join(ROOT, "docs/**/*.md"), recursive=True)
-             if "reports/weekly" not in p]
+             if "reports/weekly" not in p
+             and "thesis/body/" not in p]   # 卒論の本文は pandoc + Typst 用の書き方
     files += [os.path.join(ROOT, "README.md"), os.path.join(ROOT, "results/README.md")]
     for path in sorted(set(files)):
         if not os.path.exists(path):

@@ -6,7 +6,8 @@ r"""GitHub で描画が崩れる書き方が混ざっていないか確かめる
 GitHub 上では表が生のテキストとして出てしまう。実際 hcp_background.md は
 週次報告から抽出したため崩れていた（2026-09-13 に修正）。
 
-週次報告そのもの（docs/reports/weekly_report_*.md）と TEMPLATE，および
+週次報告そのもの（docs/reports/weekly_report_*.md）と TEMPLATE，卒論の本文
+（docs/thesis/body/。週次報告と同じく pandoc + Typst で組む），および
 書き方の例を載せている reports/README.md のコードブロックは対象外。
 
     python3 tools/check_docs.py
@@ -29,7 +30,7 @@ def targets() -> list[str]:
     out = []
     for pat in ("*.md", "docs/**/*.md", "results/*.md", "experiments/**/*.md"):
         out += glob.glob(os.path.join(ROOT, pat), recursive=True)
-    skip = ("reports/weekly_report_", "reports/TEMPLATE.md", "legacy/")
+    skip = ("reports/weekly_report_", "reports/TEMPLATE.md", "thesis/body/", "legacy/")
     return sorted(f for f in out if not any(s in f for s in skip))
 
 

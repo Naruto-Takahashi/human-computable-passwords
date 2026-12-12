@@ -45,7 +45,8 @@
 
 | | |
 |---|---|
-| [thesis/README.md](thesis/README.md) | **卒論の章立てと素材** — 各章に何を書くか・根拠はどこか・何が足りないか（本文は書かない） |
+| [thesis/README.md](thesis/README.md) | **卒論の章立てと素材** — 各章に何を書くか・根拠はどこか・何が足りないか（本文は [thesis/body/](thesis/body/)） |
+| [thesis/style.md](thesis/style.md) | **卒論の執筆の約束** — 句読点・用語・構成と，先輩の卒論から拾った書き方の手本 |
 | [thesis/ch1_contribution.md](thesis/ch1_contribution.md) | **第1章 貢献の主張** — 実験の結果で分岐する下書き |
 | [reports/](reports/) | **週次報告** — Markdown が原本。[書き方](reports/README.md)・[雛形](reports/TEMPLATE.md) |
 

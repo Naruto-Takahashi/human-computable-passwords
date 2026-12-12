@@ -207,6 +207,7 @@ THESIS_FLAGS := \
 	--from markdown-auto_identifiers \
 	--pdf-engine=typst \
 	--template=$(THESIS_TPL) \
+	--lua-filter=$(THESIS_DIR)/crossref.lua \
 	--resource-path=.:$(THESIS_DIR):$(THESIS_DIR)/body \
 	-V papersize=a4
 
@@ -214,7 +215,7 @@ THESIS_FLAGS := \
 
 thesis: $(THESIS_OUT)/thesis.pdf
 
-$(THESIS_OUT)/thesis.pdf: $(THESIS_DIR)/meta.yaml $(THESIS_BODY) $(THESIS_TPL)
+$(THESIS_OUT)/thesis.pdf: $(THESIS_DIR)/meta.yaml $(THESIS_DIR)/refs.bib $(THESIS_BODY) $(THESIS_TPL) $(THESIS_DIR)/crossref.lua
 	@test -n "$(THESIS_BODY)" || { echo "[ERROR] $(THESIS_DIR)/body/*.md がありません"; exit 1; }
 	@mkdir -p $(THESIS_OUT)
 	pandoc $(THESIS_DIR)/meta.yaml $(THESIS_BODY) -o $@ $(THESIS_FLAGS)

@@ -3,6 +3,9 @@
 # 題目はまだ仮題。決まったら書き換える（表紙と Moodle の入力に使う）。
 title: 人間計算可能パスワードの学習攻撃耐性
 author: 高橋成翔
+student-id: 1TE23001K
 date: 令和9年2月
 lang: ja
+# 参考文献。本文では [@citekey] で引く（citekey は Zotero の Better BibTeX のもの）。
+bibliography: docs/thesis/refs.bib
 ---
