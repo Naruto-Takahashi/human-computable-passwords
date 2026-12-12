@@ -190,3 +190,39 @@ report-live:
 report-send: report-latest
 	@tailscale file cp $(REPORT_LATEST_PDF) "$(SEND_TO):" \
 	  && echo "[OK] $(SEND_TO) に送信しました: $(notdir $(REPORT_LATEST_PDF))"
+
+
+# =============================================================================
+# 卒業論文（docs/thesis/body/*.md -> PDF）
+# =============================================================================
+# 体裁は学科の指定（令和8年度 卒業論文の提出について）に従い docs/thesis/template.typ に
+# 集約している。表紙の情報（題目・氏名・日付）は docs/thesis/meta.yaml。
+#   make thesis         表紙→目次(i,ii,…)→本文(1,2,…) を1本にする（指導教員へ出す分）
+#   make thesis-cover   表紙1ページだけ（押印後に Moodle へ出す分）
+THESIS_DIR := docs/thesis
+THESIS_TPL := $(THESIS_DIR)/template.typ
+THESIS_OUT := $(THESIS_DIR)/pdf
+THESIS_BODY := $(sort $(wildcard $(THESIS_DIR)/body/*.md))
+THESIS_FLAGS := \
+	--from markdown-auto_identifiers \
+	--pdf-engine=typst \
+	--template=$(THESIS_TPL) \
+	--resource-path=.:$(THESIS_DIR):$(THESIS_DIR)/body \
+	-V papersize=a4
+
+.PHONY: thesis thesis-cover
+
+thesis: $(THESIS_OUT)/thesis.pdf
+
+$(THESIS_OUT)/thesis.pdf: $(THESIS_DIR)/meta.yaml $(THESIS_BODY) $(THESIS_TPL)
+	@test -n "$(THESIS_BODY)" || { echo "[ERROR] $(THESIS_DIR)/body/*.md がありません"; exit 1; }
+	@mkdir -p $(THESIS_OUT)
+	pandoc $(THESIS_DIR)/meta.yaml $(THESIS_BODY) -o $@ $(THESIS_FLAGS)
+	@echo "[OK] $@"
+
+thesis-cover: $(THESIS_OUT)/cover.pdf
+
+$(THESIS_OUT)/cover.pdf: $(THESIS_DIR)/meta.yaml $(THESIS_TPL)
+	@mkdir -p $(THESIS_OUT)
+	pandoc $(THESIS_DIR)/meta.yaml -o $@ $(THESIS_FLAGS) -V cover-only=true
+	@echo "[OK] $@"
