@@ -86,7 +86,12 @@ $endfor$
   #set align(center)
   #set par(first-line-indent: 0em, justify: false)
   #v(5.5cm)
-  #text(1.9em, weight: "bold")[$title$]
+  // 題目が2行に折り返したとき行が接しないよう，行送りを広げる
+  #block[
+    #set text(1.9em, weight: "bold")
+    #set par(leading: 0.8em)
+    $title$
+  ]
 $if(subtitle)$
   #v(1em)
   #text(1.1em)[$subtitle$]
