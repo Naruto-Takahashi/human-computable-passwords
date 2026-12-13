@@ -40,6 +40,8 @@
   if p.len() == 1 { "第" + str(p.at(0)) + "章" } else { p.map(str).join(".") }
 })
 #show heading: set text(weight: "bold")
+// 節の参照（@sec:名前）は番号だけを出し，「節」「項」は地の文に書く
+#set heading(supplement: none)
 #show heading.where(level: 1): it => {
   pagebreak(weak: true)
   // 図・表・式の番号を章ごとに振り直す（図4.1，表4.1，式(4.1)）
