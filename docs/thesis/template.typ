@@ -68,6 +68,8 @@
   ),
 )
 #show table.cell.where(y: 0): strong
+// 表のセルは狭いので両端揃えにしない（字間が不自然に空くため）。
+#show table.cell: set par(justify: false)
 
 #set smartquote(enabled: false)
 
