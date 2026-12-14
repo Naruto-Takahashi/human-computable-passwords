@@ -1,0 +1,6 @@
+# docs/thesis/ で latexmk を打てば LuaLaTeX + biber で組む（Overleaf も latexmkrc を読む）。
+# 出力先は変えない（Overleaf が PDF を見つけられなくなるため）。make thesis は -outdir=build で組む。
+$pdf_mode = 4;          # LuaLaTeX
+$lualatex = 'lualatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';
+$bibtex_use = 2;        # biber を回し，生成物は掃除の対象にする
+@default_files = ('main.tex');

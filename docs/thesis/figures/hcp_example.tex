@@ -1,0 +1,39 @@
+% HCP f_{2,2} の1回の計算（第4章の表 tbl:data-example の1行目と同じ鍵・チャレンジ。
+% 鍵は実験2の1本目，key_seed 20260927 の default_rng(seed).integers(0, 10, 26)）。
+% 白黒で読めるように，強調は黒塗りと線の太さで付ける。
+\begin{tikzpicture}[x=1cm,y=1cm,
+    every node/.style={font=\small},
+    cell/.style={draw,line width=0.5pt,minimum width=0.72cm,minimum height=0.58cm,inner sep=0pt},
+    hi/.style={cell,fill=black,text=white,font=\small\bfseries,line width=1pt},
+    map/.style={-{Straight Barb[length=1.1mm]},line width=0.4pt},
+    ref/.style={-{Straight Barb[length=1.8mm]},line width=1.2pt}]
+  % 位置 i の x 座標：0.88 i，j を決める2つと足す2つの前に少し間を空ける
+  \foreach \c/\x [count=\i from 0] in {20/0,17/8,4/2,3/4,3/4,15/4,8/0,20/0,0/5,24/7,19/2,22/0,2/4,5/0}{
+    \pgfmathsetmacro{\px}{0.88*\i + (\i>=10)*0.3 + (\i>=12)*0.3}
+    \node[font=\scriptsize] at (\px,0.52) {\i};
+    \node[cell] (c\i) at (\px,0) {\c};
+    \ifnum\i=2
+      \node[hi] (x\i) at (\px,-1.45) {\x};
+    \else
+      \node[cell] (x\i) at (\px,-1.45) {\x};
+    \fi
+    \draw[map] (c\i.south) -- (x\i.north);
+  }
+  \node[anchor=east] at (-0.55,0) {記号 $C_i$};
+  \node[anchor=east] at (-0.55,-1.45) {数字 $x_i$};
+  \node[anchor=east,font=\footnotesize] at (-0.55,-0.725) {鍵 $\sigma$};
+
+  % 位置のまとまり
+  \foreach \a/\b/\t in {-0.36/8.28/{参照先の候補（位置 0〜9）}, 8.74/10.34/{$j$ を決める}, 10.80/12.40/{足す}}{
+    \draw[line width=0.5pt] (\a,0.72) -- (\a,0.84) -- (\b,0.84) -- (\b,0.72);
+    \node[anchor=south] at ({(\a+\b)/2},0.88) {\t};
+  }
+
+  % j の計算と，j が参照する位置
+  \draw[map] (x10.south) -- (9.46,-2.45);
+  \draw[map] (x11.south) -- (9.62,-2.45);
+  \node[anchor=north] at (9.54,-2.5) {$j = x_{10} + x_{11} = 2 + 0 = 2$};
+  \draw[ref] (7.5,-2.82) .. controls (3.4,-3.5) and (2.2,-3.0) .. (x2.south);
+  \node[anchor=north west] at (2.0,-3.35) {位置 $j = 2$ を参照（$x_j = 2$）};
+  \node[anchor=north east] at (12.40,-3.75) {$z = x_j + x_{12} + x_{13} = 2 + 4 + 0 = 6$};
+\end{tikzpicture}

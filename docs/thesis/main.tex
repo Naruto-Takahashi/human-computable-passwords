@@ -1,0 +1,29 @@
+% 卒業論文の本体。docs/thesis/ で `latexmk main.tex` と打てば組める（Overleaf ではコンパイラを LuaLaTeX にする）。
+% 体裁は thesis.sty，表紙の情報は meta.tex，本文は chapters/ に置く。
+\documentclass[a4paper,10.5ptj]{ltjsreport}
+\usepackage{thesis}
+\input{meta}
+\addbibresource{refs.bib}
+
+\begin{document}
+
+\makecover
+
+\frontmatterpages
+\tableofcontents
+
+\mainmatterpages
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_background}
+\input{chapters/ch3_related_work}
+\input{chapters/ch4_method}
+\input{chapters/ch5_results}
+\input{chapters/ch6_discussion}
+\input{chapters/ch7_conclusion}
+
+\printbibliography[heading=bibintoc,title=参考文献]
+
+\appendix
+\input{chapters/ch8_appendix}
+
+\end{document}

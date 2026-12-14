@@ -55,6 +55,7 @@ test:
 	.venv/bin/python tests/check_R2.py
 	$(PY) tools/check_docs.py
 	$(PY) tools/check_math.py
+	$(PY) tools/check_thesis.py
 	$(PY) experiments/info_limit.py --algorithm func_pow --n_shots 60 --key_seeds 0 \
 		--output_dir /tmp/hcp_test_theory
 
@@ -193,37 +194,34 @@ report-send: report-latest
 
 
 # =============================================================================
-# 卒業論文（docs/thesis/body/*.md -> PDF）
+# 卒業論文（docs/thesis/*.tex -> PDF，LuaLaTeX）
 # =============================================================================
-# 体裁は学科の指定（令和8年度 卒業論文の提出について）に従い docs/thesis/template.typ に
-# 集約している。表紙の情報（題目・氏名・日付）は docs/thesis/meta.yaml。
+# 体裁は学科の指定（令和8年度 卒業論文の提出について）に従い docs/thesis/thesis.sty に
+# 集約している。表紙の情報（題目・氏名・日付）は docs/thesis/meta.tex。
+# docs/thesis/ で `latexmk` と打っても同じ PDF ができる（Overleaf ではコンパイラを LuaLaTeX にする）。
+# ここではそれに検査（tools/check_thesis.py）を足す。
 #   make thesis         表紙→目次(i,ii,…)→本文(1,2,…) を1本にする（指導教員へ出す分）
 #   make thesis-cover   表紙1ページだけ（押印後に Moodle へ出す分）
 THESIS_DIR := docs/thesis
-THESIS_TPL := $(THESIS_DIR)/template.typ
 THESIS_OUT := $(THESIS_DIR)/pdf
-THESIS_BODY := $(sort $(wildcard $(THESIS_DIR)/body/*.md))
-THESIS_FLAGS := \
-	--from markdown-auto_identifiers \
-	--pdf-engine=typst \
-	--template=$(THESIS_TPL) \
-	--lua-filter=$(THESIS_DIR)/crossref.lua \
-	--resource-path=.:$(THESIS_DIR):$(THESIS_DIR)/body \
-	-V papersize=a4
+THESIS_SRC := $(THESIS_DIR)/main.tex $(THESIS_DIR)/meta.tex $(THESIS_DIR)/thesis.sty $(THESIS_DIR)/refs.bib \
+	$(wildcard $(THESIS_DIR)/chapters/*.tex) $(wildcard $(THESIS_DIR)/figures/*) $(wildcard $(THESIS_DIR)/data/*)
 
 .PHONY: thesis thesis-cover
 
 thesis: $(THESIS_OUT)/thesis.pdf
 
-$(THESIS_OUT)/thesis.pdf: $(THESIS_DIR)/meta.yaml $(THESIS_DIR)/refs.bib $(THESIS_BODY) $(THESIS_TPL) $(THESIS_DIR)/crossref.lua $(wildcard $(THESIS_DIR)/figures/*)
-	@test -n "$(THESIS_BODY)" || { echo "[ERROR] $(THESIS_DIR)/body/*.md がありません"; exit 1; }
+$(THESIS_OUT)/thesis.pdf: $(THESIS_SRC)
 	@mkdir -p $(THESIS_OUT)
-	pandoc $(THESIS_DIR)/meta.yaml $(THESIS_BODY) -o $@ $(THESIS_FLAGS)
+	cd $(THESIS_DIR) && latexmk -outdir=build main.tex
+	$(PY) tools/check_thesis.py --log
+	cp $(THESIS_DIR)/build/main.pdf $@
 	@echo "[OK] $@"
 
 thesis-cover: $(THESIS_OUT)/cover.pdf
 
-$(THESIS_OUT)/cover.pdf: $(THESIS_DIR)/meta.yaml $(THESIS_TPL)
+$(THESIS_OUT)/cover.pdf: $(THESIS_DIR)/cover.tex $(THESIS_DIR)/meta.tex $(THESIS_DIR)/thesis.sty
 	@mkdir -p $(THESIS_OUT)
-	pandoc $(THESIS_DIR)/meta.yaml -o $@ $(THESIS_FLAGS) -V cover-only=true
+	cd $(THESIS_DIR) && latexmk -outdir=build cover.tex
+	cp $(THESIS_DIR)/build/cover.pdf $@
 	@echo "[OK] $@"

@@ -1,20 +1,23 @@
 # 卒論の章立てと素材の所在
 
-> 卒論の章立てと，各章の素材の所在。本文は [body/](body/) に置く
+> 卒論の章立てと，各章の素材の所在。本文は [chapters/](chapters/) に LaTeX で置く
 >
 > 📚 [ドキュメント索引](../README.md) ／ 関連: [執筆の約束](style.md) ・ [第1章 貢献の主張](ch1_contribution.md) ・ [実験の一覧](../experiment_index.md) ・ [研究計画](../plan.md)
 
-**本文は [body/](body/) の `ch*.md`，このファイルは章立てと素材の所在。** 2026-12-12 に執筆を始めた。
+**本文は [chapters/](chapters/) の `ch*.tex`，このファイルは章立てと素材の所在。** 2026-12-12 に執筆を始め，
+2026-12-14 に Markdown + Typst から LaTeX へ移した（先生や共著者が Overleaf などで直接直せるように）。
 `docs/` の他の文書は素材として残し，本文へ移すときに書き換えない
 （リポジトリの価値は失敗が残っていることにあり，論文に要らないものを消す圧力から守るため）。
 
 | | |
 |---|---|
-| 本文 | [body/](body/) の `ch1_*.md`〜`ch7_*.md`（ファイル名順に連結される） |
-| 表紙の情報・参考文献 | [meta.yaml](meta.yaml)・[refs.bib](refs.bib) |
-| 体裁 | [template.typ](template.typ)（学科の指定に従う） |
+| 本文 | [chapters/](chapters/) の `ch1_*.tex`〜`ch8_*.tex`（[main.tex](main.tex) が順に読む。ch8 は付録） |
+| 図 | [figures/](figures/) の TikZ（`*.tex`）。第5章のグラフは pgfplots で描き，数値は `data/*.csv` に置く |
+| 表紙の情報・参考文献 | [meta.tex](meta.tex)・[refs.bib](refs.bib) |
+| 体裁 | [thesis.sty](thesis.sty)（学科の指定に従う。文書クラスは ltjsreport） |
 | 書き方 | [style.md](style.md) |
-| PDF | 研究室 PC で `make thesis`（全体）・`make thesis-cover`（表紙のみ。Moodle 用） |
+| PDF | 研究室 PC で `make thesis`（全体。組んだあと [tools/check_thesis.py](../../tools/check_thesis.py) で未定義の参照・はみ出し・内部の呼び名を検査）・`make thesis-cover`（表紙のみ。Moodle 用）。`docs/thesis/` で `latexmk` と打っても同じ PDF ができる |
+| Overleaf | `docs/thesis/` を上げ，メニューのコンパイラを **LuaLaTeX** にする（既定の pdfLaTeX では組めない）。Overleaf の実機では未確認（2026-12-14 時点。`latexmkrc` を使わず lualatex → biber → lualatex ×2 で組めることは研究室 PC で確かめた） |
 
 提出締切は 2027-02-09（火）15:00，試問は 2027-02-16（火）。
 
@@ -94,7 +97,7 @@
 ## 第5章 結果
 
 **構成**（骨組み。2026-12-14 に全文の初稿を書いたが，追加の実験を控えて骨組みに戻した。全文はコミット 2098c05）: 5.1 学習できる（実験1）→ 5.2 鍵が決める（実験2）→ 5.3 介入（実験3〜5）→
-5.4 予測（実験6・7）→ 5.5 同じ鍵の CNN（実験8）→ 5.6 古典的な攻撃（実験9）。補助の数値は付録（[body/ch8_appendix.md](body/ch8_appendix.md)）。
+5.4 予測（実験6・7）→ 5.5 同じ鍵の CNN（実験8）→ 5.6 古典的な攻撃（実験9）。補助の数値は付録（[chapters/ch8_appendix.tex](chapters/ch8_appendix.tex)）。
 数える単位は鍵（初期値 700・701）。数え直しの記録は [../experiment_index.md](../experiment_index.md) の末尾。
 
 **残っていること**
@@ -121,7 +124,7 @@
 1. 追加の実験を回す。第1章・第7章・概要と第5章・第6章は，実験が終わって筋を固めてから書く（第2〜4章は初稿済み。主張の上限は [../plan.md](../plan.md) 2.3 の「言わないこと」）
 2. ~~Murata ら（WISA 2022）の本文の入手~~（2026-12-14 に読んだ。手元の PDF は LNCS の組版前の版なので，言い回しを引くときは公刊版と照らす）
 3. 2.1 の出典の確定（「要確認」5項目）
-4. 題目の確定（[meta.yaml](meta.yaml) は仮題）
+4. 題目の確定（[meta.tex](meta.tex) は仮題）
 
 ---
 

@@ -1,6 +1,6 @@
 # 卒論の執筆の約束
 
-> 卒論本文（[body/](body/)）を書くときの表記・用語・構成の約束と，研究室の先輩の卒論から拾った書き方の手本
+> 卒論本文（[chapters/](chapters/) の LaTeX）を書くときの表記・用語・構成の約束と，研究室の先輩の卒論から拾った書き方の手本
 >
 > 📚 [ドキュメント索引](../README.md) ／ 関連: [章立てと素材](README.md) ・ [研究室の卒論4本](../literature/lab_theses.md)
 
@@ -12,9 +12,9 @@
 |---|---|---|
 | 句読点 | **「，」「．」** | 2026-12-12 に決めた（先輩4本はいずれも「、」「。」）。docs や週次報告（「，」「。」）から写すときは「。」を「．」に直す |
 | 文体 | である調 | 先輩4本もすべてである調 |
-| 数式 | 素の `$...$`・`$$...$$` | 本文は pandoc + Typst を通す。docs の `` $`x`$ `` 形式や `\lbrace` `\lt` は元に戻す |
-| 引用 | `[@citekey]` | citekey は [refs.bib](refs.bib)（Zotero の Better BibTeX）。番号は IEEE 形式で自動 |
-| 見出し | `#` が章，`##` が節，`###` が項 | 番号（第1章・1.1）は自動で振られるので**手で書かない** |
+| 数式 | 文中は `\(...\)`，別行は `equation` 環境（番号が付く） | docs の `` $`x`$ `` 形式や `\lbrace` `\lt` は LaTeX の書き方（`\{` `<`）に戻す |
+| 引用 | `\cite{citekey}`（複数は `\cite{a,b}`） | citekey は [refs.bib](refs.bib)（Zotero の Better BibTeX）。番号は IEEE 形式（biblatex-ieee）で自動。書名は refs.bib に書いたとおりに出る |
+| 見出し | `\chapter` `\section` `\subsection` | 番号（第1章・1.1）は自動で振られるので**手で書かない** |
 | 英数字 | 半角 | 50,000 件・100 エポック |
 
 ### 図・表・式と参照
@@ -23,11 +23,13 @@
 
 | | 書き方 |
 |---|---|
-| 図 | `![キャプション](docs/thesis/figures/名前.svg){#fig:名前}`（パスはリポジトリの最上位から）。第5章の図は `tools/thesis_figures.py` が作る（結果のある lab で回す）。図の中に長い注記を書かず，キャプションに回す |
-| 表 | 表とキャプション（`: キャプション`）を `::: {#tbl:名前}` と `:::` で囲む |
-| 式 | `$$` で囲んだ直後に `` `<eq:名前>`{=typst} `` |
-| 節 | 見出しの末尾に `{#sec:名前}`（例 `## 脅威モデル {#sec:threat}`） |
-| 参照 | `図 @fig:名前`・`表 @tbl:名前`・`式 @eq:名前`・`@sec:名前 節`（[crossref.lua](crossref.lua) が文献の引用と区別する） |
+| 図 | `figure` 環境で `\input{figures/名前}`（TikZ）を読み，`\caption{...}\label{fig:名前}` を下に置く。模式図は白黒で，強調は黒塗りと線の太さで付ける。第5章のグラフは pgfplots で描き，数値は `data/*.csv` に置く（Overleaf でも組めるよう，生成した CSV もコミットする）。図の中に長い注記を書かず，キャプションに回す |
+| 表 | `table` 環境で，`\caption{...}\label{tbl:名前}` を表の上に置き，`booktabs`（`\toprule` `\midrule` `\bottomrule`）で三本線にする。折り返す列は `P{幅}`（例 `P{0.3\linewidth}`） |
+| 式 | `\begin{equation} ... \label{eq:名前} \end{equation}` |
+| 節 | `\section{...}\label{sec:名前}` |
+| 参照 | `図~\ref{fig:名前}`・`表~\ref{tbl:名前}`・`式~\eqref{eq:名前}`・`\ref{sec:名前} 節` |
+
+組んだら `make thesis` の検査（[tools/check_thesis.py](../../tools/check_thesis.py)）が通ることを確かめる。未定義の参照・引用，1pt を超える行のはみ出し，本文に出た内部の呼び名で失敗する。
 
 ## 用語
 

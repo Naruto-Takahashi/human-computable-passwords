@@ -1,0 +1,34 @@
+% 学習1回の構成（鍵の種と初期値の種を別々に与える）と，鍵ごとに離陸を数える方法。
+% 下段の離陸の有無は説明のための例で，実験の結果ではない。
+\begin{tikzpicture}[x=1cm,y=1cm,
+    every node/.style={font=\small},
+    stage/.style={draw,line width=0.5pt,minimum height=1.2cm,align=center,inner sep=2pt},
+    flow/.style={-{Straight Barb[length=1.4mm]},line width=0.6pt}]
+  % 上段：学習1回の流れ
+  \node[stage,minimum width=2.9cm] (key)   at (1.45,0.6)  {鍵 $\sigma$\\（記号 → 数字）};
+  \node[stage,minimum width=3.6cm] (data)  at (5.40,0.6)  {チャレンジと\\レスポンス 50,000 件};
+  \node[stage,minimum width=2.9cm] (model) at (9.35,0.6)  {Transformer\\（一から学習）};
+  \node[stage,minimum width=3.9cm] (judge) at (13.45,0.6) {検証正解率の最大値が\\0.5 を超えたら「離陸」};
+  \draw[flow] (key) -- (data);
+  \draw[flow] (data) -- (model);
+  \draw[flow] (model) -- (judge);
+  \node[font=\small\bfseries] (kseed) at (3.25,1.95) {鍵の種};
+  \draw[flow] (kseed.south west) -- (key.north);
+  \draw[flow] (kseed.south east) -- (data.north);
+  \node[font=\small\bfseries] (iseed) at (9.35,1.95) {初期値の種};
+  \draw[flow] (iseed.south) -- (model.north);
+
+  % 下段：鍵ごとの数え方（例）
+  \draw[line width=0.4pt] (0,-0.55) -- (15.4,-0.55);
+  \node[anchor=west] at (0,-1.0) {鍵ごとの数え方（例）};
+  \node at (5.6,-1.0) {初期値 1};
+  \node at (7.6,-1.0) {初期値 2};
+  \node[font=\small\bfseries] at (9.8,-1.0) {鍵の離陸};
+  \foreach \k/\a/\b/\r [count=\n from 0] in {鍵 1/離陸/離陸/\textbf{あり}, 鍵 2/---/離陸/\textbf{あり}, 鍵 3/---/---/なし}{
+    \node[anchor=east] at (3.2,-1.6-0.55*\n) {\k};
+    \node at (5.6,-1.6-0.55*\n) {\a};
+    \node at (7.6,-1.6-0.55*\n) {\b};
+    \node at (9.8,-1.6-0.55*\n) {\r};
+  }
+  \node[anchor=west,align=left] at (11.5,-2.15) {少なくとも1回の学習が\\離陸すれば，鍵の離陸あり};
+\end{tikzpicture}

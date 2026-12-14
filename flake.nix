@@ -39,6 +39,15 @@
             # Regular / Bold / Heavy を実際に持っているのでこちらを使う。
             pkgs.source-han-serif
             pkgs.source-han-sans
+            # 卒業論文の組版（docs/thesis/*.tex -> pdf，LuaLaTeX）。Overleaf でも
+            # そのまま組めるよう，Overleaf の TeX Live にあるパッケージだけを使う。
+            (pkgs.texliveMedium.withPackages (ps: with ps; [
+              luatexja haranoaji   # 和文組版（ltjsreport）と原ノ味フォント
+              biblatex biblatex-ieee biber
+              pgfplots
+              booktabs caption enumitem
+              latexmk chktex
+            ]))
           ];
           shellHook = ''
             export LD_LIBRARY_PATH="${pkgs.stdenv.cc.cc.lib}/lib:${pkgs.zlib}/lib:/run/opengl-driver/lib:$LD_LIBRARY_PATH"

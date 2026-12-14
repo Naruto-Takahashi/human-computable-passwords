@@ -1,0 +1,14 @@
+# 手で latexmk / lualatex を打ったときの生成物（make thesis は build/ に出す）
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.toc
+*.synctex.gz
+/main.pdf
+/cover.pdf

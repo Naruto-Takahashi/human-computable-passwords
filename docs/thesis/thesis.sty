@@ -1,0 +1,81 @@
+% =============================================================================
+% 卒業論文の体裁（LuaLaTeX + ltjsreport）
+%
+% 学科の指定（令和8年度 卒業論文の提出について，2026-10-28）に従う。
+%   - A4，余白は上下 30 mm・左右 25 mm
+%   - 構成は 表紙 → 目次 → 本文
+%   - 表紙は 標題／氏名・令和 年 月／電気情報工学科 の順。指導教員の確認印の欄を空ける
+%   - ページ番号は本文を 1,2,3… で通す。目次は本文と別の表記（i, ii, iii…）にする
+%
+% 中身は ltjsreport（jsclasses の LuaLaTeX 版）に任せ，このファイルは
+% 「学科の指定を満たすための差分」と，本文で使うパッケージだけを持つ。
+% Overleaf でもそのまま組めるよう，TeX Live に標準で入っているものだけを使う。
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{thesis}[2026/12/14 Kyushu Univ. EE thesis]
+
+% (1) 余白は学科の標準（上下 30 mm，左右 25 mm）
+\RequirePackage[a4paper,top=30mm,bottom=30mm,left=25mm,right=25mm]{geometry}
+
+% 和文は原ノ味（Source Han と同じ字形。TeX Live と Overleaf に入っている）
+\RequirePackage[haranoaji]{luatexja-preset}
+
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}  % (3) 表は三本線
+\RequirePackage{array}
+% 表の左寄せの段落列：P{幅}（例 P{0.3\linewidth}）。幅の合計は列の間隔の分だけ 1 より小さくする
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\RequirePackage[font=small,labelsep=quad]{caption}
+\RequirePackage{enumitem}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage[hidelinks]{hyperref}
+
+% (2) 図・表・式の番号は「章.通し番号」（ltjsreport の既定）。表のキャプションは上，
+%     図のキャプションは下に置く（本文の書き方で揃える）。
+\captionsetup[table]{position=top,skip=4pt}
+
+% 箇条書きの行間を本文と揃える
+\setlist{itemsep=0pt,topsep=0.3\baselineskip}
+
+% (4) 参考文献は番号順（IEEE 形式）。英語の文献に和文の語が混ざらないよう英語で組む
+\RequirePackage[backend=biber,style=ieee,language=english,doi=true,isbn=false,url=true]{biblatex}
+
+% 書名・論文名は refs.bib に書いたとおりに出す（IEEE 形式の既定は小文字に直し，SGD や NC0 が崩れる）
+\DeclareFieldFormat{sentencecase}{#1}
+% DOI がある文献は URL を出さない（同じ所を2度示さない。Typst 版と同じ）
+\DeclareSourcemap{\maps[datatype=bibtex]{\map[overwrite]{\step[fieldsource=doi,final]\step[fieldset=url,null]}}}
+
+% 目次は項（1.1.1）まで（Typst 版と同じ）
+\setcounter{tocdepth}{2}
+
+% -----------------------------------------------------------------------------
+% 表紙：標題 → 学籍番号・氏名 → 日付 → 所属。印は押印の余白として空けてある。
+% 学科の様式は所属を「電気情報工学科」とだけ示すが，研究室の先輩（丸野・池田・小川）に
+% ならって学籍番号と「九州大学 工学部」を足している。
+% 表紙の中身は meta.tex に書き，main.tex と cover.tex の両方がこの \makecover を使う
+% （表紙の体裁を二重に持たない）。
+% -----------------------------------------------------------------------------
+\newcommand{\makecover}{%
+  \begin{titlepage}
+    \centering
+    \vspace*{5.5cm}
+    {\LARGE\bfseries\linespread{1.4}\selectfont \ThesisTitle\par}
+    \vfill
+    {\Large \ThesisStudentID\quad \ThesisAuthor\par}
+    \vspace{0.6em}
+    {\large \ThesisDate\par}
+    \vspace{1.4em}
+    {\large 九州大学 工学部 電気情報工学科\par}
+    \vspace{2.2cm}
+  \end{titlepage}%
+}
+
+% 目次（i, ii, iii…）→ 本文（1, 2, 3…）
+\newcommand{\frontmatterpages}{\pagenumbering{roman}\setcounter{page}{1}}
+\newcommand{\mainmatterpages}{\clearpage\pagenumbering{arabic}\setcounter{page}{1}}
+
+\endinput
