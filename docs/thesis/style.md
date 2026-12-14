@@ -24,7 +24,7 @@
 | | 書き方 |
 |---|---|
 | 図 | `figure` 環境で `\input{figures/名前}`（TikZ）を読み，`\caption{...}\label{fig:名前}` を下に置く。模式図は白黒で，強調は黒塗りと線の太さで付ける。第5章のグラフは pgfplots で描き，数値は `data/*.csv` に置く（Overleaf でも組めるよう，生成した CSV もコミットする）。図の中に長い注記を書かず，キャプションに回す |
-| 表 | `table` 環境で，`\caption{...}\label{tbl:名前}` を表の上に置き，`booktabs`（`\toprule` `\midrule` `\bottomrule`）で三本線にする。折り返す列は `P{幅}`（例 `P{0.3\linewidth}`） |
+| 表 | `table` 環境で，`\caption{...}\label{tbl:名前}` を表の上に置く。表の上下と見出しの下は `booktabs` の標準の三本線を使い，列見出しは通常の太さで組む。複数行のセルがあって行の境界を追いづらい表では，行間にだけ `\midrule[0.05pt]` を加える。折り返す列は `P{幅}`（例 `P{0.3\linewidth}`） |
 | 式 | `\begin{equation} ... \label{eq:名前} \end{equation}` |
 | 節 | `\section{...}\label{sec:名前}` |
 | 参照 | `図~\ref{fig:名前}`・`表~\ref{tbl:名前}`・`式~\eqref{eq:名前}`・`\ref{sec:名前}~節` |

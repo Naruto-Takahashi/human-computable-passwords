@@ -75,10 +75,15 @@
   部品 & 設定 \\
   \midrule
   埋め込み & 記号の番号ごとに32次元のベクトル（\(N \times 32\) の表） \\
+  \midrule[0.05pt]
   分類用トークン & 系列の先頭に学習可能なベクトルを1つ加える（長さ15） \\
+  \midrule[0.05pt]
   位置の埋め込み & 15個の位置のそれぞれに，\newline 学習可能な32次元のベクトルを加える \\
+  \midrule[0.05pt]
   エンコーダのブロック & 2段．各段は自己注意（4ヘッド）と位置ごとの全結合層\newline （隠れ層128，ReLU）からなり，\newline それぞれ残差接続のあとに層正規化を置く \\
+  \midrule[0.05pt]
   出力層 & 分類用トークンの位置の出力 → 全結合層（64，ReLU）\newline → 全結合層（10，softmax） \\
+  \midrule[0.05pt]
   パラメータ数 & 29,514（\(N=26\)），29,642（\(N=30\)），\newline 30,282（\(N=50\)），32,010（\(N=104\)） \\
   \bottomrule
 \end{tabular}
@@ -119,12 +124,6 @@
 \begin{quote}
 \textbf{成功した鍵}：その鍵で行った学習のうち，少なくとも1回が成功した鍵．
 \end{quote}
-
-\begin{figure}[htbp]
-\centering
-\input{figures/attack_setup}
-\caption{学習1回の構成と，成功した鍵の数え方．下段の成否は説明のための例である}\label{fig:attack-setup}
-\end{figure}
 
 鍵ごとの判定は初期値の通り数に依存するため，比べる鍵どうしでは通り数をそろえる．
 
@@ -193,26 +192,24 @@
 
 \(N\) が10の倍数のとき，0 から 9 の数字をそれぞれ \(N/10\) 回ずつ割り当てた鍵を，\textbf{数字をそろえた鍵}と呼ぶ．この鍵では \(p\) が厳密に一様なので，\(I_1 = 0\) である．第5章では，この鍵を鍵の偏りを取り除く介入として用いる．
 
-\section{実験の一覧}\label{sec:experiments}
+\clearpage
+\section{実験で検証する問い}\label{sec:experiments}
 
-第5章で報告する実験を表~\ref{tbl:experiments} にまとめる．以下では実験を番号で呼ぶ．鍵の大きさとデータ量のうち，表に書いていないものは本章の設定（\(N=26\)，50,000件）に従う．初期値は鍵ごとに2通り試すことを基本とし，実験1（10,000件以上），実験2の \(f_{2,2}\)，実験8では4通り，実験1の 1,000件・5,000件では1通りとした．成功した鍵かどうかは，すべての実験に共通する2通りの初期値で判定する（1通りの条件はその1通りで，実験8は4通りで判定する）．
+第5章で検証する問いと結果の掲載先を表~\ref{tbl:experiments} に示す．各実験の条件は付録の表~\ref{tbl:experiment-conditions} にまとめる．
 
-\begin{table}[htbp]
+\begin{table}[!ht]
 \centering
-\caption{第5章の実験．「関数3種」は \(f_{2,2}\)，\(f_{1,3}\)，\(f_{3,1}\)．実験1の関数4種は，これに \(j\) 項を持たない対照の関数を加えたもの．実験2の「+ 20本」は，関数ごとにベースラインをそろえて追加した鍵．実験9は学習を行わない}\label{tbl:experiments}
-\begin{tabular}{P{0.05\linewidth}P{0.33\linewidth}P{0.26\linewidth}P{0.17\linewidth}P{0.04\linewidth}}
+\caption{第5章で検証する問いと結果の掲載先}\label{tbl:experiments}
+\begin{tabular}{P{0.52\linewidth}P{0.21\linewidth}P{0.15\linewidth}}
   \toprule
-  実験 & 問い & 主に変えるもの & 鍵の本数 & 節 \\
+  問い & 実験 & 結果の掲載節 \\
   \midrule
-  1 & \(j\) 項を含む関数を\newline 学習できるか & 関数4種，\(N = 26, 50\)，\newline データ量4通り & 各5本 & \ref{sec:res-learn} \\
-  2 & 鍵と初期値は\newline 成否にどう関わるか & 関数3種，鍵 & 各20本 + 20本 & \ref{sec:res-key} \\
-  3 & 大きな鍵で成功しないのは，\newline 記号の数のためか，\newline 数字の分布のためか & 双子の鍵とランダムな鍵\newline （\(N=104\)），データ量 & 20本・10本 & \ref{sec:res-intervene} \\
-  4 & 数字の個数をそろえると\newline 成功しなくなるか & 鍵の作り方3種\newline （\(N=30\)） & 各15本 & \ref{sec:res-intervene} \\
-  5 & 個数の分布の形を保ったまま\newline 数字を付け替えると\newline 成否が変わるか & 同じ鍵から作った，\newline \(I_1\) の高い鍵と低い鍵 & 15本 × 2通り & \ref{sec:res-intervene} \\
-  6 & 学習の前に決めた閾値で，\newline 新しい鍵での学習の成否を\newline 予測できるか & 新しいランダムな鍵 & 各30本 & \ref{sec:res-predict} \\
-  7 & 同じ手順が \(N=50\) でも\newline 成り立つか & 閾値を決める鍵と\newline 試す鍵（\(N=50\)） & 各30本 + 30本 & \ref{sec:res-predict} \\
-  8 & 同じ鍵で，先行研究の\newline CNN で学習できるか & 学習器 & 20本（ほかに\newline 15本 × 2通り） & \ref{sec:res-cnn} \\
-  9 & 古典的な攻撃は何件の\newline 観測で鍵を求めるか & 攻撃の方法，\newline \(N = 26, 30, 104\) & 実験2〜4の鍵 & \ref{sec:res-classical} \\
+  \(j\) 項を含む関数はどの条件で学習できるか & 1 & \ref{sec:res-learn} \\
+  鍵と初期値は学習の成否にどう関わるか & 2 & \ref{sec:res-key} \\
+  鍵の数字の分布を変えると成否はどう変わるか & 3〜5 & \ref{sec:res-intervene} \\
+  新しい鍵での学習の成否を事前に予測できるか & 6・7 & \ref{sec:res-predict} \\
+  同じ鍵とデータで CNN と比べるとどうか & 8 & \ref{sec:res-cnn} \\
+  古典的な攻撃には何件の観測が必要か & 9 & \ref{sec:res-classical} \\
   \bottomrule
 \end{tabular}
 \end{table}
