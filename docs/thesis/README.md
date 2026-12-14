@@ -57,7 +57,7 @@
 
 **出典**: [../authentication_background.md](../authentication_background.md) の「要確認」5項目は，一次資料
 （Menezes ら HAC 10章・NIST SP 800-63B-4・RFC 6238・WebAuthn Level 3・Das ら・Bonneau ら）に当たって確定した。
-第2章のために足した14本は [refs.bib](refs.bib) の末尾にあり，**Zotero には未登録**（取り込むときは末尾の節をそのまま「ファイル → インポート」）
+第2章のために足した14本は [refs.bib](refs.bib) の末尾にあり，2026-12-14 に Zotero の「HCP」コレクションへ登録した（引用キーは同じ）
 
 ## 第3章 既存研究
 
