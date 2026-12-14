@@ -215,7 +215,7 @@ THESIS_FLAGS := \
 
 thesis: $(THESIS_OUT)/thesis.pdf
 
-$(THESIS_OUT)/thesis.pdf: $(THESIS_DIR)/meta.yaml $(THESIS_DIR)/refs.bib $(THESIS_BODY) $(THESIS_TPL) $(THESIS_DIR)/crossref.lua
+$(THESIS_OUT)/thesis.pdf: $(THESIS_DIR)/meta.yaml $(THESIS_DIR)/refs.bib $(THESIS_BODY) $(THESIS_TPL) $(THESIS_DIR)/crossref.lua $(wildcard $(THESIS_DIR)/figures/*)
 	@test -n "$(THESIS_BODY)" || { echo "[ERROR] $(THESIS_DIR)/body/*.md がありません"; exit 1; }
 	@mkdir -p $(THESIS_OUT)
 	pandoc $(THESIS_DIR)/meta.yaml $(THESIS_BODY) -o $@ $(THESIS_FLAGS)
