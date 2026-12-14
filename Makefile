@@ -200,7 +200,7 @@ report-send: report-latest
 # 集約している。表紙の情報（題目・氏名・日付）は docs/thesis/meta.tex。
 # docs/thesis/ で `latexmk` と打っても同じ PDF ができる（Overleaf ではコンパイラを LuaLaTeX にする）。
 # ここではそれに検査（tools/check_thesis.py）を足す。
-#   make thesis         表紙→目次(i,ii,…)→本文(1,2,…) を1本にする（指導教員へ出す分）
+#   make thesis         表紙→要旨・目次(i,ii,…)→本文(1,2,…) を1本にする（指導教員へ出す分）
 #   make thesis-cover   表紙1ページだけ（押印後に Moodle へ出す分）
 THESIS_DIR := docs/thesis
 THESIS_OUT := $(THESIS_DIR)/pdf

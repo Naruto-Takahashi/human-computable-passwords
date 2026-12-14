@@ -17,10 +17,30 @@
 % (1) 余白は学科の標準（上下 30 mm，左右 25 mm）
 \RequirePackage[a4paper,top=30mm,bottom=30mm,left=25mm,right=25mm]{geometry}
 
-% 和文は原ノ味（Source Han と同じ字形。TeX Live と Overleaf に入っている）
+% -----------------------------------------------------------------------------
+% 書体と太さ（どれも TeX Live と Overleaf に入っている）
+%
+%   役割               和文                  欧文
+%   本文               原ノ味明朝 Regular     TeX Gyre Termes（Times 系）
+%   数式               —                     TeX Gyre Termes Math（本文の欧文と同じ系統）
+%   本文中の強調       原ノ味ゴシック Medium   TeX Gyre Termes Bold
+%   見出し・表紙の標題  原ノ味ゴシック Bold     原ノ味ゴシック Bold の欧文
+%
+% 欧文を Latin Modern から Termes に替えたのは，明朝と並べたときの線の太さと字の高さを
+% 揃えるため（Latin Modern は細く，英字と数字だけが薄く見えた）。見出しは欧文も和文と
+% 同じゴシックで組み，「2.1」や「Transformer」だけが細くならないようにする。
+% 強調は本文から一目で分かるようゴシックにし，見出しより1段細い Medium にとどめる。
+% -----------------------------------------------------------------------------
 \RequirePackage[haranoaji]{luatexja-preset}
+\setmainjfont{HaranoAjiMincho-Regular.otf}[BoldFont=HaranoAjiGothic-Medium.otf]
+\setsansjfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+\setmainfont{TeX Gyre Termes}
+\setsansfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
+\renewcommand{\headfont}{\gtfamily\sffamily\bfseries}
 
-\RequirePackage{amsmath,amssymb}
+\RequirePackage{amsmath}
+\RequirePackage{unicode-math}  % amssymb の記号（\mathbb など）も含む
+\setmathfont{TeX Gyre Termes Math}
 \RequirePackage{graphicx}
 \RequirePackage{booktabs}  % (3) 表は三本線
 \RequirePackage{array}
@@ -32,7 +52,18 @@
 \usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
 \RequirePackage{pgfplots}
 \pgfplotsset{compat=1.18}
+% 欧文の字詰めを整える（行末の約物を少し外へ出し，字幅をわずかに伸縮させて
+% 行ごとの語間のむらを減らす）。和文の組みは luatexja のまま変わらない
+\RequirePackage{microtype}  % ltjsreport の文字の大きさ（10\jsc@mpt 等）を読めず「Could not parse font size」の警告が出るが，字詰めの効き（protrusion・expansion とも有効）には影響しない
 \RequirePackage[hidelinks]{hyperref}
+
+% 段落の最初の1行だけがページ末に，最後の1行だけがページ頭に取り残されないようにする。
+% ltjsreport の既定は 4000（たまに残る）。1段組では下端をそろえない（\raggedbottom）ので，
+% 行を送ってもページ内の行間は伸びず，そのページの下が1行ぶん空くだけで済む
+\clubpenalty=10000
+\@clubpenalty=\clubpenalty
+\widowpenalty=10000
+\displaywidowpenalty=10000
 
 % (2) 図・表・式の番号は「章.通し番号」（ltjsreport の既定）。表のキャプションは上，
 %     図のキャプションは下に置く（本文の書き方で揃える）。
@@ -48,6 +79,8 @@
 \DeclareFieldFormat{sentencecase}{#1}
 % DOI がある文献は URL を出さない（同じ所を2度示さない。Typst 版と同じ）
 \DeclareSourcemap{\maps[datatype=bibtex]{\map[overwrite]{\step[fieldsource=doi,final]\step[fieldset=url,null]}}}
+% 複数の文献をまとめて引くとき（[26], [29]）に，番号の間で改行しない
+\renewcommand*{\multicitedelim}{\addcomma\addnbspace}
 
 % 目次は項（1.1.1）まで（Typst 版と同じ）
 \setcounter{tocdepth}{2}
@@ -63,7 +96,7 @@
   \begin{titlepage}
     \centering
     \vspace*{5.5cm}
-    {\LARGE\bfseries\linespread{1.4}\selectfont \ThesisTitle\par}
+    {\LARGE\headfont\linespread{1.4}\selectfont \ThesisTitle\par}
     \vfill
     {\Large \ThesisStudentID\quad \ThesisAuthor\par}
     \vspace{0.6em}

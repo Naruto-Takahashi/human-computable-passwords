@@ -1,4 +1,4 @@
-% HCP f_{2,2} の1回の計算（第4章の表 tbl:data-example の1行目と同じ鍵・チャレンジ。
+% HCP f_{2,2} の1回の計算（第4章の表 tbl:data-example の2行目と同じ鍵・チャレンジ。
 % 鍵は実験2の1本目，key_seed 20260927 の default_rng(seed).integers(0, 10, 26)）。
 % 白黒で読めるように，強調は黒塗りと線の太さで付ける。
 \begin{tikzpicture}[x=1cm,y=1cm,
@@ -8,11 +8,11 @@
     map/.style={-{Straight Barb[length=1.1mm]},line width=0.4pt},
     ref/.style={-{Straight Barb[length=1.8mm]},line width=1.2pt}]
   % 位置 i の x 座標：0.88 i，j を決める2つと足す2つの前に少し間を空ける
-  \foreach \c/\x [count=\i from 0] in {20/0,17/8,4/2,3/4,3/4,15/4,8/0,20/0,0/5,24/7,19/2,22/0,2/4,5/0}{
+  \foreach \c/\x [count=\i from 0] in {19/2,24/7,18/0,6/9,17/8,15/4,1/0,6/9,24/7,22/0,3/4,9/0,5/0,2/4}{
     \pgfmathsetmacro{\px}{0.88*\i + (\i>=10)*0.3 + (\i>=12)*0.3}
     \node[font=\scriptsize] at (\px,0.52) {\i};
     \node[cell] (c\i) at (\px,0) {\c};
-    \ifnum\i=2
+    \ifnum\i=4
       \node[hi] (x\i) at (\px,-1.45) {\x};
     \else
       \node[cell] (x\i) at (\px,-1.45) {\x};
@@ -29,11 +29,42 @@
     \node[anchor=south] at ({(\a+\b)/2},0.88) {\t};
   }
 
-  % j の計算と，j が参照する位置
-  \draw[map] (x10.south) -- (9.46,-2.45);
-  \draw[map] (x11.south) -- (9.62,-2.45);
-  \node[anchor=north] at (9.54,-2.5) {$j = x_{10} + x_{11} = 2 + 0 = 2$};
-  \draw[ref] (7.5,-2.82) .. controls (3.4,-3.5) and (2.2,-3.0) .. (x2.south);
-  \node[anchor=north west] at (2.0,-3.35) {位置 $j = 2$ を参照（$x_j = 2$）};
-  \node[anchor=north east] at (12.40,-3.75) {$z = x_j + x_{12} + x_{13} = 2 + 4 + 0 = 6$};
+  % ---- 下半分の流れ ----------------------------------------------------------
+  % 式 j と式 z は，材料になる2項の記号（x_10, x_11 / x_12, x_13）をそれぞれのマスの
+  % 真下に置いて組む。上のマスからの矢印は，その記号へまっすぐ下りる。
+  % 位置 4 との行き来は直角に折れる線にし，参照（太線）は x_4 の右寄りに入り，
+  % 読んだ値（細線）は x_4 の左寄りから出る（2本が交わらない）。
+  % ラベルはどちらも自分の線の下に置く。参照の説明は折れ目の近く（左），読んだ値の
+  % 説明は細線の横の区間の中央に置き，2つの間に細線が入るようにして，マスの列からも離す。
+  \def\yj{-2.85}  % 式 j のベースライン
+  \def\yz{-4.20}  % 式 z の1行目のベースライン
+  \tikzset{eq/.style={inner sep=0pt,outer sep=0pt}, gap/.style={shorten >=2.5pt}}
+
+  % j = x_10 + x_11 = 4（「x_10 + x_11」を2つのマスの中央に置く）
+  \coordinate (jc) at ($(x10.south)!0.5!(x11.south)$);
+  \node[eq,anchor=base] (jt) at (jc |- 0,\yj) {$x_{10} + x_{11}$};
+  \node[eq,anchor=base east] (jl) at (jt.base west) {$j = {}$};
+  \node[eq,anchor=base west] at (jt.base east) {${} = 4$};
+  \draw[map,gap] (x10.south) -- (x10.south |- jt.north);
+  \draw[map,gap] (x11.south) -- (x11.south |- jt.north);
+  % 位置 j を参照
+  \coordinate (in4) at ($(x4.south)+(0.14,0)$);
+  \draw[ref] ($(jl.west)+(-0.10,0)$) -| (in4);
+  \node[anchor=north west] at ($(in4 |- jl.west)+(0.30,-0.16)$) {位置 $j = 4$ を参照};
+
+  % z = x_j + x_12 + x_13          （「x_12 + x_13」を2つのマスの中央に置く）
+  %   = (8 + 0 + 4) mod 10 = 2     （2行目の「=」を1行目の「=」に揃える）
+  \coordinate (zc) at ($(x12.south)!0.5!(x13.south)$);
+  \node[eq,anchor=base] (zt) at (zc |- 0,\yz) {$x_{12} + x_{13}$};
+  \node[eq,anchor=base east] (zm) at (zt.base west) {${} = x_j + {}$};
+  \node[eq,anchor=base east] (zz) at (zm.base west) {$z$};
+  \node[eq,anchor=base west] at ($(zm.base west)+(0,-0.62)$) {${} = (8 + 0 + 4) \bmod 10 = 2$};
+  \draw[map,gap] (x12.south) -- (x12.south |- zt.north);
+  \draw[map,gap] (x13.south) -- (x13.south |- zt.north);
+  % 読んだ値を z へ運ぶ
+  \coordinate (out4) at ($(x4.south)+(-0.14,0)$);
+  \draw[map,gap] (out4) |- ($(zz.west)+(-0.06,0)$);
+  \node[anchor=north] at ($(out4 |- zz.west)!0.5!(zz.west)+(0,-0.16)$) {読んだ値 $x_j = 8$};
+  % 図の下端に余白を取り，キャプションが式 z の2行目に詰まらないようにする
+  \path (0,\yz-1.05);
 \end{tikzpicture}
