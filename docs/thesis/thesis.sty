@@ -39,6 +39,9 @@
 \setsansfont{HaranoAjiGothic-Medium.otf}[BoldFont=HaranoAjiGothic-Bold.otf]
 \renewcommand{\headfont}{\gtfamily\sffamily\bfseries}
 
+% 段落見出しの黒四角と見出し語の間を半角分空ける。
+\newcommand{\thesisparagraph}[1]{\paragraph{\hspace{0.5\zw}#1}}
+
 \RequirePackage{amsmath}
 \RequirePackage{unicode-math}  % amssymb の記号（\mathbb など）も含む
 \setmathfont{TeX Gyre Termes Math}
