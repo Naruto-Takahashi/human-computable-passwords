@@ -8,7 +8,9 @@
 第2章で書いている内容に型を合わせてある。HCP そのものの説明は
 [hcp_background.md](hcp_background.md)（第3章の素材）に分けてある。
 
-出典表記は仮。執筆時に一次資料へ当たり直すこと（下の「要確認」を参照）。
+> [!NOTE]
+> 下の「要確認」は 2026-12-14 に一次資料で確定し，卒論の第2章（[thesis/body/ch2_background.md](thesis/body/ch2_background.md)）に書いた。
+> 文献は [thesis/refs.bib](thesis/refs.bib) の末尾。このファイルの出典表記は仮のまま残す（素材として書き換えない）。
 
 ## 目次
 - [認証とは](#認証とは)

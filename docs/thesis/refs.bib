@@ -2,13 +2,13 @@
 % 書き出し元: Zotero のデータベース（2026-12-12）。卒論の研究室の先輩4本は著者名・所属を表紙から補った。
 % ogawa2026learning（未公開の原稿）は載せない。公刊版 ogawa2027learning（ICICS）を引く。
 
-@misc{saxena2024making,
+% saxena2024making・gebauer2026ability: @misc では IEEE 形式の出力に年とプレプリントの別が出ないため @article に直した（2026-12-14）
+@article{saxena2024making,
   title = {Making Hard Problems Easier with Custom Data Distributions and Loss Regularization: A Case Study in Modular Arithmetic},
   year = {2024},
   doi = {10.48550/arXiv.2410.03569},
   url = {https://arxiv.org/abs/2410.03569},
-  publisher = {arXiv},
-  eprint = {arXiv:2410.03569},
+  journal = {arXiv preprint arXiv:2410.03569},
   author = {Saxena, Eshika and Alfarano, Alberto and Charton, François and Allen-Zhu, Zeyuan and Wenger, Emily and Lauter, Kristin}
 }
 
@@ -254,14 +254,12 @@
   editor = {Su, Chunhua and Conti, Mauro and Cao, Yang and Omote, Kazumasa}
 }
 
-@misc{gebauer2026ability,
+@article{gebauer2026ability,
   title = {On the Ability of Small Transformer Models to Attack Classical Cryptographic Primitives},
   year = {2026},
   doi = {10.2139/ssrn.7500360},
   url = {https://papers.ssrn.com/abstract=7500360},
-  address = {Rochester, NY},
-  publisher = {Social Science Research Network},
-  eprint = {7500360},
+  journal = {SSRN preprint 7500360},
   author = {Gebauer, Leonard}
 }
 
@@ -277,4 +275,144 @@
   publisher = {Springer},
   year = {2023},
   doi = {10.1007/978-3-031-25659-2_22}
+}
+
+% ---- 第2章のために手で追加（2026-12-14）。Zotero 未登録。書誌は DOI・公式ページで確認した ----
+
+@book{menezes1996handbook,
+  title = {Handbook of Applied Cryptography},
+  author = {Menezes, Alfred J. and van Oorschot, Paul C. and Vanstone, Scott A.},
+  publisher = {CRC Press},
+  year = {1996},
+  isbn = {0-8493-8523-7},
+  url = {https://cacr.uwaterloo.ca/hac/}
+}
+
+@techreport{temoshok2025nist,
+  title = {Digital Identity Guidelines: Authentication and Authenticator Management},
+  author = {Temoshok, David and Fenton, James L. and Choong, Yee-Yin and Lefkovitz, Naomi and Regenscheid, Andrew and Galluzzo, Ryan and Richer, Justin P.},
+  institution = {National Institute of Standards and Technology},
+  type = {NIST Special Publication 800-63B-4},
+  year = {2025},
+  month = jul,
+  doi = {10.6028/NIST.SP.800-63B-4},
+  url = {https://doi.org/10.6028/NIST.SP.800-63B-4}
+}
+
+@techreport{mraihi2011totp,
+  title = {{TOTP}: Time-Based One-Time Password Algorithm},
+  author = {M'Raihi, David and Machani, Salah and Pei, Mingliang and Rydell, Johan},
+  institution = {RFC Editor},
+  type = {RFC},
+  number = {6238},
+  year = {2011},
+  month = may,
+  doi = {10.17487/RFC6238},
+  url = {https://doi.org/10.17487/RFC6238}
+}
+
+@techreport{cappalli2026webauthn,
+  title = {Web Authentication: An {API} for Accessing Public Key Credentials Level 3},
+  author = {Cappalli, Tim and Kumar, Akshay and Lundberg, Emil and Miller, Matthew and Pascoe and Satragno, Nina},
+  institution = {World Wide Web Consortium},
+  type = {W3C Recommendation},
+  year = {2026},
+  month = aug,
+  url = {https://www.w3.org/TR/2026/REC-webauthn-3-20260825/}
+}
+
+@inproceedings{bonneau2012quest,
+  title = {The Quest to Replace Passwords: A Framework for Comparative Evaluation of Web Authentication Schemes},
+  author = {Bonneau, Joseph and Herley, Cormac and van Oorschot, Paul C. and Stajano, Frank},
+  booktitle = {2012 IEEE Symposium on Security and Privacy},
+  publisher = {IEEE},
+  pages = {553--567},
+  year = {2012},
+  doi = {10.1109/SP.2012.44}
+}
+
+@inproceedings{das2014tangled,
+  title = {The Tangled Web of Password Reuse},
+  author = {Das, Anupam and Bonneau, Joseph and Caesar, Matthew and Borisov, Nikita and Wang, XiaoFeng},
+  booktitle = {Proceedings 2014 Network and Distributed System Security Symposium (NDSS 2014)},
+  publisher = {Internet Society},
+  year = {2014},
+  doi = {10.14722/ndss.2014.23357}
+}
+
+@book{goodfellow2016deep,
+  title = {Deep Learning},
+  author = {Goodfellow, Ian and Bengio, Yoshua and Courville, Aaron},
+  publisher = {MIT Press},
+  year = {2016},
+  isbn = {978-0-262-03561-3},
+  url = {https://www.deeplearningbook.org/}
+}
+
+@article{rumelhart1986learning,
+  title = {Learning Representations by Back-Propagating Errors},
+  author = {Rumelhart, David E. and Hinton, Geoffrey E. and Williams, Ronald J.},
+  journal = {Nature},
+  volume = {323},
+  number = {6088},
+  pages = {533--536},
+  year = {1986},
+  doi = {10.1038/323533a0}
+}
+
+@inproceedings{kingma2015adam,
+  title = {Adam: A Method for Stochastic Optimization},
+  author = {Kingma, Diederik P. and Ba, Jimmy},
+  booktitle = {3rd International Conference on Learning Representations (ICLR 2015)},
+  year = {2015},
+  url = {https://arxiv.org/abs/1412.6980}
+}
+
+@article{lecun1998gradientbased,
+  title = {Gradient-Based Learning Applied to Document Recognition},
+  author = {LeCun, Yann and Bottou, L{\'e}on and Bengio, Yoshua and Haffner, Patrick},
+  journal = {Proceedings of the IEEE},
+  volume = {86},
+  number = {11},
+  pages = {2278--2324},
+  year = {1998},
+  doi = {10.1109/5.726791}
+}
+
+@inproceedings{he2016deep,
+  title = {Deep Residual Learning for Image Recognition},
+  author = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  booktitle = {2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  publisher = {IEEE},
+  pages = {770--778},
+  year = {2016},
+  doi = {10.1109/CVPR.2016.90}
+}
+
+@article{ba2016layer,
+  title = {Layer Normalization},
+  author = {Ba, Jimmy Lei and Kiros, Jamie Ryan and Hinton, Geoffrey E.},
+  journal = {arXiv preprint arXiv:1607.06450},
+  year = {2016},
+  url = {https://arxiv.org/abs/1607.06450}
+}
+
+@inproceedings{devlin2019bert,
+  title = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  author = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
+  booktitle = {Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+  publisher = {Association for Computational Linguistics},
+  pages = {4171--4186},
+  year = {2019},
+  doi = {10.18653/v1/N19-1423}
+}
+
+@book{cover2006elements,
+  title = {Elements of Information Theory},
+  author = {Cover, Thomas M. and Thomas, Joy A.},
+  edition = {2},
+  publisher = {Wiley},
+  year = {2006},
+  isbn = {978-0-471-74882-3},
+  doi = {10.1002/047174882X}
 }
