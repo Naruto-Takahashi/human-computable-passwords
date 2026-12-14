@@ -67,9 +67,11 @@
 
 学習器には，事前学習を行わない小さな Transformer のエンコーダ \cite{vaswani2023attention}（\ref{sec:ml}~節）を用いる．先行研究の CNN \cite{ogawa2025thesis} と同じ形のデータを入力し，重みを乱数から学習させる．構成は表~\ref{tbl:model} のとおりである．
 
-\begin{table}[htbp]
+\medskip
+\noindent
+\begin{minipage}{\linewidth}
 \centering
-\caption{Transformer の構成}\label{tbl:model}
+\captionof{table}{Transformer の構成}\label{tbl:model}
 \begin{tabular}{P{0.24\linewidth}P{0.64\linewidth}}
   \toprule
   部品 & 設定 \\
@@ -87,7 +89,8 @@
   パラメータ数 & 29,514（\(N=26\)），29,642（\(N=30\)），\newline 30,282（\(N=50\)），32,010（\(N=104\)） \\
   \bottomrule
 \end{tabular}
-\end{table}
+\end{minipage}\par
+\medskip
 
 \(j\) 項は，チャレンジの内容によって参照する位置が変わる項である．自己注意は，各位置の表現どうしの類似度から，どの位置の情報を集めるかを入力ごとに決める仕組みであり，内容に依存した参照を表現できる．
 
