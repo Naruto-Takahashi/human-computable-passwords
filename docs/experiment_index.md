@@ -4081,9 +4081,17 @@ run の状態は C7 と同じ3状態（検証正解率の最大が 0.40 未満�
 - 鍵は C2 の連番で，Transformer の結果を既に知っている鍵である（Transformer の結果を見て選んだものではない）
 - 位置注意は Synthesizer（Tay ら，ICML 2021）の Random 型，MLP-Mixer のトークン混合と同じ形であることを本文で引く
 
-**新しいコード（予定）**: `Models.embed_transformer` に `attention="content" | "positional"` と層ごとの指定を足す（既定は今と同じ）。
-`train_pathC.py` に `--attention` と `--probe_attention`（記録と最良の重みの保存）を足す。差し替えの評価は別のスクリプト
-（`experiments/ablate_C8.py`）。バッチは `experiments/batch/run_C8a.sh`・`run_C8b.sh`。`src/hcp/algorithms.py` は触らない。
+**新しいコード**: `Models.embed_transformer(positional_layers=...)` と `PositionalAttention`（既定の `()` では従来と同じ），
+`src/baseline_ml/attention_probe.py`（層を呼び直す `forward`・集中度・差し替え），`train_pathC.py` の `--attention`・
+`--probe_attention`・`--save_weights`（jsonl のファイル名にプロセス番号を足した），差し替えの評価 `experiments/ablate_C8.py`，
+段A0 の確認 `experiments/check_C8.py`，バッチ `experiments/batch/run_C8a.sh`（段B の `run_C8b.sh` は関門を見てから書く）。
+`src/hcp/algorithms.py` は触っていない。事前の登録は `results/path_c/C8_prereg.json`。
+
+**段A0 の結果（12/21，研究室 PC，終了コード0）**: 記録の有無で2エポックの履歴がビット単位で一致した。`forward` はモデルの出力と
+一致（最大差 2.1×10⁻⁷）。位置注意では集中度 $`C`$ が0（最大 2.3×10⁻⁷）で，平均の注意への差し替えで出力が変わらない（最大差 4.2×10⁻⁷）。
+通常の注意では差し替えで出力が変わる。`ablate_C8.py` の差し替え無しの試験正解率は記録と一致した。
+**C2 のスレッド数は2**（`C2.out` は「8 並列」で，`run_C2.sh` の既定の5並列・4スレッドではなく `HCP_JOBS=8 HCP_THREADS=2` で起動していた。
+C3・C7 の節の「C2 は4スレッド」は誤り。ただし C7 の再現の確認は4スレッドでも C2 と完全に一致した）。
 
 ---
 

@@ -91,6 +91,65 @@ class SliceFirstToken(Layer):
         return x[:, 0, :]
 
 
+class PositionalAttention(Layer):
+    """入力の内容に依らない「位置だけ」の注意（実験C8）．
+
+    `MultiHeadAttention` のクエリとキーの射影を外し，注意の重みを
+    ヘッドごとに学習する length×length のロジットの softmax にしたもの。
+    値の射影・ヘッドの結合・出力の射影は残す。重みは学習されるが，
+    **どの入力に対しても同じ**になる（Synthesizer の Random 型，MLP-Mixer の
+    トークン混合と同じ形）。ロジットの初期値は0（一様）。
+
+    `call(x, attention_weights=...)` で重みを外から差し替えられる
+    （`attention_probe.forward` が使う。学習の経路では渡さない）。
+    """
+
+    def __init__(self, num_heads: int, key_dim: int, length: int, **kwargs):
+        super().__init__(**kwargs)
+        self.num_heads = num_heads
+        self.key_dim = key_dim
+        self.length = length
+
+    def build(self, input_shape):
+        d_model = input_shape[-1]
+        self.value_dense = Dense(self.num_heads * self.key_dim, name="value")
+        self.value_dense.build(input_shape)
+        self.output_dense = Dense(d_model, name="attention_output")
+        self.output_dense.build((None, self.length, self.num_heads * self.key_dim))
+        self.logits = self.add_weight(
+            name="logits", shape=(self.num_heads, self.length, self.length),
+            initializer="zeros",
+        )
+        super().build(input_shape)
+
+    def attention_weights(self):
+        """(heads, length, length) の注意の重み（入力に依らない）．"""
+        return ops.softmax(self.logits, axis=-1)
+
+    def project_value(self, x):
+        """(batch, length, heads, key_dim) の値．"""
+        v = self.value_dense(x)
+        return ops.reshape(v, (-1, self.length, self.num_heads, self.key_dim))
+
+    def combine(self, weights, v):
+        """重み（(h,q,k) か (b,h,q,k)）と値から出力を作る．"""
+        if len(weights.shape) == 3:
+            out = ops.einsum("hqk,bkhd->bqhd", weights, v)
+        else:
+            out = ops.einsum("bhqk,bkhd->bqhd", weights, v)
+        out = ops.reshape(out, (-1, self.length, self.num_heads * self.key_dim))
+        return self.output_dense(out)
+
+    def call(self, x, attention_weights=None):
+        w = self.attention_weights() if attention_weights is None else attention_weights
+        return self.combine(w, self.project_value(x))
+
+    def get_config(self):
+        cfg = super().get_config()
+        cfg.update(num_heads=self.num_heads, key_dim=self.key_dim, length=self.length)
+        return cfg
+
+
 class SqueezeLayer(Layer):
     # テンソルからサイズが1の次元を削除するカスタムレイヤー (最後の次元を削除)
     def call(self, inputs):
@@ -215,8 +274,13 @@ class Models:
         readout: str = "mean",
         learning_rate: float = 1e-3,
         warmup_steps: int = 0,
+        positional_layers: tuple = (),
     ) -> Model:
         """**小川ら(2025) §5.4 の第一の将来課題に対応するモデル。**
+
+        `positional_layers`（実験C8）: ここに挙げた層（0始まり）の注意を，入力の内容に
+        依らない `PositionalAttention` に替える。既定の `()` では従来と1行も変わらない
+        （層の作成順も同じなので，初期値の乱数の消費も変わらない）。
 
         原文: "A particularly important next step is to evaluate attention-based
         and Transformer-style models. **Self-attention is naturally suited to
@@ -276,11 +340,16 @@ class Models:
             length = 15
         x = PositionalEmbedding(length, d_model)(x)
 
-        for _ in range(num_layers):
+        for layer_index in range(num_layers):
             # self-attention ブロック（残差 ＋ 層正規化）
-            attn = MultiHeadAttention(num_heads=num_heads, key_dim=d_model // num_heads)(
-                x, x
-            )
+            if layer_index in positional_layers:
+                attn = PositionalAttention(
+                    num_heads=num_heads, key_dim=d_model // num_heads, length=length
+                )(x)
+            else:
+                attn = MultiHeadAttention(num_heads=num_heads, key_dim=d_model // num_heads)(
+                    x, x
+                )
             x = LayerNormalization(epsilon=1e-6)(Add()([x, attn]))
             # 位置ごとの全結合ブロック
             ff = Dense(ff_dim, activation="relu")(x)

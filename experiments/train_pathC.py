@@ -135,6 +135,40 @@ class _KeepBestWeights:
         raise AttributeError(name)
 
 
+# 実験C8: --attention の値 → 位置注意に替える層（0始まり）と，記録に残すモデル名
+_ATTENTION = {
+    "content": ((), "transformer"),
+    "positional": ((0, 1), "transformer_pos"),
+    "positional_l1": ((0,), "transformer_pos_l1"),
+    "positional_l2": ((1,), "transformer_pos_l2"),
+}
+
+
+class _ProbeAttention(_KeepBestWeights):
+    """毎エポックの終わりに注意を測る（実験C8）．学習の乱数に触れない．
+
+    検証データの先頭500件を `attention_probe.forward` で流す（`predict` は使わない）。
+    $f_{2,2}$ 系の関数のときだけ CLS→j の集中度を測る（j が定義できるため）。
+    """
+
+    def __init__(self, x, key, with_pointer: bool):
+        super().__init__()
+        self.x = x
+        self.j = None
+        if with_pointer:
+            from baseline_ml.attention_probe import pointer_j
+            self.j = pointer_j(x, key)
+        self.records = []
+
+    def on_epoch_end(self, epoch, logs=None):
+        from baseline_ml.attention_probe import cls_concentration, forward, index_mass
+        _, ws = forward(self.model, self.x)
+        rec = {"index_mass": [index_mass(w).round(5).tolist() for w in ws]}
+        if self.j is not None:
+            rec["C"] = [cls_concentration(w, self.j).round(5).tolist() for w in ws]
+        self.records.append(rec)
+
+
 def one_run(args, algorithm, run_index: int) -> dict:
     """1 run ＝ 1つの鍵 × 1つの初期値．
 
@@ -170,6 +204,7 @@ def one_run(args, algorithm, run_index: int) -> dict:
         # 構成の引数（d_model など）は使わない
         model = Models.embed_cnn(n_images=algorithm.challenge_domain(), summary=False)
     else:
+        positional_layers, _ = _ATTENTION[args.attention]
         model = Models.embed_transformer(          # 欠陥1: run ごとに新規構築
             n_images=algorithm.challenge_domain(),
             d_model=args.d_model,
@@ -179,11 +214,18 @@ def one_run(args, algorithm, run_index: int) -> dict:
             readout=args.readout,
             learning_rate=args.learning_rate,
             warmup_steps=warmup_steps,
+            **({"positional_layers": positional_layers} if positional_layers else {}),
         )
     n_params = int(model.count_params())
 
     to_cat = keras.utils.to_categorical
     keep_best = _KeepBestWeights()
+    callbacks = [keep_best]
+    probe = None
+    if args.probe_attention:
+        # 実験C8。主モデルを作ったあとに作り，乱数に触れない
+        probe = _ProbeAttention(xva[:500], key, algorithm.name.startswith("func_22"))
+        callbacks.append(probe)
     start = time.time()
     hist = model.fit(
         xtr, to_cat(ytr, 10),
@@ -191,7 +233,7 @@ def one_run(args, algorithm, run_index: int) -> dict:
         epochs=args.epochs,
         verbose=2 if args.verbose else 0,
         validation_data=(xva, to_cat(yva, 10)),
-        callbacks=[keep_best],
+        callbacks=callbacks,
     ).history
     elapsed = time.time() - start
 
@@ -206,9 +248,26 @@ def one_run(args, algorithm, run_index: int) -> dict:
         model.set_weights(keep_best.best_weights)
     test_acc_final = float(model.evaluate(xte, to_cat(yte, 10), verbose=0)[1])
 
+    extra = {}
+    if args.model == "transformer" and (args.attention != "content" or args.probe_attention):
+        # 実験C8。既定の経路では何も足さない（既存の集計の行と同じ形のまま）
+        from baseline_ml.attention_probe import positional_entropy
+        extra["attention"] = args.attention
+        extra["positional_entropy"] = positional_entropy(model)   # 最良の重みで
+        if probe is not None:
+            extra["probe"] = probe.records
+        if args.save_weights:
+            wdir = os.path.join(REPO_ROOT, "results", "path_c", args.experiment, "weights")
+            os.makedirs(wdir, exist_ok=True)
+            wpath = os.path.join(
+                wdir, f"{_ATTENTION[args.attention][1]}_{algorithm.name}_k{key_seed}_i{init_seed}.weights.h5")
+            model.save_weights(wpath)                     # 最良の重み（上で戻した）
+            extra["weights_path"] = os.path.relpath(wpath, REPO_ROOT)
+
+    model_name = args.model if args.model == "cnn" else _ATTENTION[args.attention][1]
     return {
         "algorithm": algorithm.name,
-        "model": args.model,
+        "model": model_name,
         "run_index": run_index,
         "key_seed": key_seed,
         "init_seed": init_seed,
@@ -244,6 +303,7 @@ def one_run(args, algorithm, run_index: int) -> dict:
         "baseline_majority_val": majority_baseline(ytr, yva),
         "baseline_majority_test": majority_baseline(ytr, yte),
         "history": {k: [float(v) for v in vs] for k, vs in hist.items()},
+        **extra,
     }
 
 
@@ -283,11 +343,21 @@ def main():
     ap.add_argument("--warmup_epochs", type=float, default=0.0,
                     help="線形warmupに使うエポック数（0ならwarmupなし，既定の定数学習率）。"
                          "post-LN構成でd_modelを大きくすると崩壊する現象の検証用")
+    ap.add_argument("--attention", default="content", choices=tuple(_ATTENTION),
+                    help="実験C8。positional は2層とも，positional_l1/_l2 はその層だけ，注意を入力の"
+                         "内容に依らない位置だけの重みに替える。記録のモデル名は transformer_pos など")
+    ap.add_argument("--probe_attention", action="store_true",
+                    help="実験C8。毎エポック検証の先頭500件で注意を測って記録する（学習の乱数に触れない）")
+    ap.add_argument("--save_weights", action="store_true",
+                    help="実験C8。最良の重みを results/path_c/<experiment>/weights/ に保存する")
     ap.add_argument("--experiment", default="C1pre0", help="results/ の仕分け用ラベル")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
     if args.model == "cnn" and (args.learning_rate != 1e-3 or args.warmup_epochs):
         ap.error("--model cnn は学習率 1e-3・warmup なしで固定（小川らの原典どおり）")
+    if (args.attention != "content" or args.probe_attention or args.save_weights) and \
+            (args.model != "transformer" or args.readout != "cls"):
+        ap.error("--attention・--probe_attention・--save_weights は transformer の readout=cls だけ（実験C8）")
 
     args.digit_perm_parsed = None
     if args.digit_perm is not None:
@@ -305,7 +375,7 @@ def main():
 
     print(f"条件: {len(algorithms)} 関数 × {args.runs} run = "
           f"{len(algorithms) * args.runs} run")
-    print(f"  モデル: {args.model}")
+    print(f"  モデル: {args.model}" + (f"（注意: {args.attention}）" if args.model == "transformer" else ""))
     for a in algorithms:
         print(f"  {a.name}: 鍵{a.key_size}マス, 値域 0〜{a.challenge_domain() - 1}")
     if DRY_RUN:
@@ -314,7 +384,9 @@ def main():
 
     os.makedirs(out_dir, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    path = os.path.join(out_dir, f"runs_{stamp}.jsonl")
+    # プロセス番号を入れる（実験C8 のレビューで修正）。並列に起動した複数のプロセスが
+    # 同じ秒に始まると同じファイルに追記し，長い行が混ざって壊れうるため
+    path = os.path.join(out_dir, f"runs_{stamp}_{os.getpid()}.jsonl")
     rows = []
     for algorithm in algorithms:
         for i in range(args.runs):
