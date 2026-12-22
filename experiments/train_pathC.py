@@ -144,6 +144,22 @@ _ATTENTION = {
 }
 
 
+# 実験C9: --arm の値 → 位置注意モデル（--attention positional）から外すもの（embed_transformer の引数）
+_ARMS = {
+    "d1_noln": {"layer_norm": False},
+    "d2_sym3": {"symbol_dim": 3},
+    "d3_flatten": {"readout": "flatten"},
+    "d4_local": {"readout": "flatten", "local_window": 1},
+}
+
+
+def _model_name(args) -> str:
+    if args.model == "cnn":
+        return "cnn"
+    name = _ATTENTION[args.attention][1]
+    return f"{name}_{args.arm.split('_')[0]}" if args.arm else name
+
+
 class _ProbeAttention(_KeepBestWeights):
     """毎エポックの終わりに注意を測る（実験C8）．学習の乱数に触れない．
 
@@ -205,6 +221,7 @@ def one_run(args, algorithm, run_index: int) -> dict:
         model = Models.embed_cnn(n_images=algorithm.challenge_domain(), summary=False)
     else:
         positional_layers, _ = _ATTENTION[args.attention]
+        arm = {k: v for k, v in _ARMS.get(args.arm, {}).items() if k != "readout"}
         model = Models.embed_transformer(          # 欠陥1: run ごとに新規構築
             n_images=algorithm.challenge_domain(),
             d_model=args.d_model,
@@ -215,6 +232,7 @@ def one_run(args, algorithm, run_index: int) -> dict:
             learning_rate=args.learning_rate,
             warmup_steps=warmup_steps,
             **({"positional_layers": positional_layers} if positional_layers else {}),
+            **arm,    # 実験C9。readout は main で args.readout に反映済み
         )
     n_params = int(model.count_params())
 
@@ -251,20 +269,27 @@ def one_run(args, algorithm, run_index: int) -> dict:
     extra = {}
     if args.model == "transformer" and (args.attention != "content" or args.probe_attention):
         # 実験C8。既定の経路では何も足さない（既存の集計の行と同じ形のまま）
-        from baseline_ml.attention_probe import positional_entropy
+        from baseline_ml.attention_probe import positional_entropy, positional_entropy_rows
         extra["attention"] = args.attention
         extra["positional_entropy"] = positional_entropy(model)   # 最良の重みで
+        if args.arm:
+            # 実験C9。腕と，embed_transformer に渡した引数をすべて残す
+            extra["arm"] = args.arm
+            extra["layer_norm"] = _ARMS[args.arm].get("layer_norm", True)
+            extra["symbol_dim"] = _ARMS[args.arm].get("symbol_dim")
+            extra["local_window"] = _ARMS[args.arm].get("local_window")
+            extra["positional_entropy_rows"] = positional_entropy_rows(model)
         if probe is not None:
             extra["probe"] = probe.records
         if args.save_weights:
             wdir = os.path.join(REPO_ROOT, "results", "path_c", args.experiment, "weights")
             os.makedirs(wdir, exist_ok=True)
             wpath = os.path.join(
-                wdir, f"{_ATTENTION[args.attention][1]}_{algorithm.name}_k{key_seed}_i{init_seed}.weights.h5")
+                wdir, f"{_model_name(args)}_{algorithm.name}_k{key_seed}_i{init_seed}.weights.h5")
             model.save_weights(wpath)                     # 最良の重み（上で戻した）
             extra["weights_path"] = os.path.relpath(wpath, REPO_ROOT)
 
-    model_name = args.model if args.model == "cnn" else _ATTENTION[args.attention][1]
+    model_name = _model_name(args)
     return {
         "algorithm": algorithm.name,
         "model": model_name,
@@ -350,6 +375,10 @@ def main():
                     help="実験C8。毎エポック検証の先頭500件で注意を測って記録する（学習の乱数に触れない）")
     ap.add_argument("--save_weights", action="store_true",
                     help="実験C8。最良の重みを results/path_c/<experiment>/weights/ に保存する")
+    ap.add_argument("--arm", default=None, choices=tuple(_ARMS),
+                    help="実験C9。位置注意モデル（--attention positional --readout cls）から1つ外す。"
+                         "d1_noln 層正規化，d2_sym3 記号の埋め込みを3次元，d3_flatten 読み出しを平坦化，"
+                         "d4_local 平坦化に加えて前後1つだけを混ぜる。記録のモデル名は transformer_pos_d1 など")
     ap.add_argument("--experiment", default="C1pre0", help="results/ の仕分け用ラベル")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
@@ -358,6 +387,14 @@ def main():
     if (args.attention != "content" or args.probe_attention or args.save_weights) and \
             (args.model != "transformer" or args.readout != "cls"):
         ap.error("--attention・--probe_attention・--save_weights は transformer の readout=cls だけ（実験C8）")
+    if args.arm:
+        if args.attention != "positional":
+            ap.error("--arm は --attention positional のときだけ（実験C9）")
+        if args.probe_attention:
+            ap.error("--arm と --probe_attention は併用しない（位置注意だけなので集中度は0。"
+                     "記録の処理は CLS 読み出しの構成を前提にしている）")
+        # 記録の readout には実際の読み出しを書く
+        args.readout = _ARMS[args.arm].get("readout", args.readout)
 
     args.digit_perm_parsed = None
     if args.digit_perm is not None:
@@ -375,7 +412,8 @@ def main():
 
     print(f"条件: {len(algorithms)} 関数 × {args.runs} run = "
           f"{len(algorithms) * args.runs} run")
-    print(f"  モデル: {args.model}" + (f"（注意: {args.attention}）" if args.model == "transformer" else ""))
+    print(f"  モデル: {args.model}" + (f"（注意: {args.attention}）" if args.model == "transformer" else "")
+          + (f"（腕: {args.arm}，読み出し: {args.readout}）" if args.arm else ""))
     for a in algorithms:
         print(f"  {a.name}: 鍵{a.key_size}マス, 値域 0〜{a.challenge_domain() - 1}")
     if DRY_RUN:

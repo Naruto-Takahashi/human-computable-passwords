@@ -101,11 +101,35 @@ def index_mass(w):
     return w[:, :, 1:11, 11:13].sum(axis=-1).mean(axis=(0, 2))
 
 
-def positional_entropy(model):
-    """位置注意の層ごと・ヘッドごとの，行のエントロピーの平均（一様なら log 15）．"""
+def _attention_layers(model):
+    """注意の層（通常・位置注意）を作成順に．`_layers` と違い構成を決め打ちしない（実験C9）．"""
+    return [l for l in model.layers if isinstance(l, (MultiHeadAttention, PositionalAttention))]
+
+
+def positional_entropy_rows(model):
+    """位置注意の層ごと・ヘッドごと・行（クエリ）ごとのエントロピー（実験C9）．
+
+    帯のマスクの外は重みがちょうど0 なので寄与しない。有効な行の選び出しや，帯の中の要素数
+    $K_q$ による正規化は集計側で行う。通常の注意の層は None。
+    """
     out = []
-    for blk in _layers(model)[3]:
-        attn = blk["attn"]
+    for attn in _attention_layers(model):
+        if isinstance(attn, PositionalAttention):
+            p = ops.convert_to_numpy(attn.attention_weights())
+            out.append((-(p * np.log(p + 1e-12)).sum(-1)).round(6).tolist())
+        else:
+            out.append(None)
+    return out
+
+
+def positional_entropy(model):
+    """位置注意の層ごと・ヘッドごとの，行のエントロピーの平均（一様なら log 長さ）．
+
+    実験C9 で `_layers`（CLS 読み出しの構成を決め打ちで検査する）を通さない形に直した。
+    CLS 読み出しのモデルでは従来と同じ値を返す。
+    """
+    out = []
+    for attn in _attention_layers(model):
         if isinstance(attn, PositionalAttention):
             p = ops.convert_to_numpy(attn.attention_weights())
             out.append((-(p * np.log(p + 1e-12)).sum(-1)).mean(-1).tolist())

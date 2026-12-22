@@ -102,13 +102,23 @@ class PositionalAttention(Layer):
 
     `call(x, attention_weights=...)` で重みを外から差し替えられる
     （`attention_probe.forward` が使う。学習の経路では渡さない）。
+
+    `window`（実験C9）: 整数を渡すと，$|q-k| > window$ のロジットに $-10^9$ を足し，
+    各位置が前後 `window` 個だけを混ぜる帯にする（0 にするのではない）。既定の
+    None では従来と同じ（重みも乱数の消費も増えない）。
     """
 
-    def __init__(self, num_heads: int, key_dim: int, length: int, **kwargs):
+    def __init__(self, num_heads: int, key_dim: int, length: int, window=None, **kwargs):
         super().__init__(**kwargs)
         self.num_heads = num_heads
         self.key_dim = key_dim
         self.length = length
+        self.window = window
+        self._mask = None
+        if window is not None:
+            idx = np.arange(length)
+            self._mask = np.where(np.abs(idx[:, None] - idx[None, :]) > window,
+                                  -1e9, 0.0).astype("float32")
 
     def build(self, input_shape):
         d_model = input_shape[-1]
@@ -124,7 +134,9 @@ class PositionalAttention(Layer):
 
     def attention_weights(self):
         """(heads, length, length) の注意の重み（入力に依らない）．"""
-        return ops.softmax(self.logits, axis=-1)
+        if self._mask is None:
+            return ops.softmax(self.logits, axis=-1)
+        return ops.softmax(self.logits + self._mask, axis=-1)
 
     def project_value(self, x):
         """(batch, length, heads, key_dim) の値．"""
@@ -146,7 +158,8 @@ class PositionalAttention(Layer):
 
     def get_config(self):
         cfg = super().get_config()
-        cfg.update(num_heads=self.num_heads, key_dim=self.key_dim, length=self.length)
+        cfg.update(num_heads=self.num_heads, key_dim=self.key_dim, length=self.length,
+                   window=self.window)
         return cfg
 
 
@@ -275,12 +288,24 @@ class Models:
         learning_rate: float = 1e-3,
         warmup_steps: int = 0,
         positional_layers: tuple = (),
+        layer_norm: bool = True,
+        symbol_dim=None,
+        local_window=None,
     ) -> Model:
         """**小川ら(2025) §5.4 の第一の将来課題に対応するモデル。**
 
         `positional_layers`（実験C8）: ここに挙げた層（0始まり）の注意を，入力の内容に
         依らない `PositionalAttention` に替える。既定の `()` では従来と1行も変わらない
         （層の作成順も同じなので，初期値の乱数の消費も変わらない）。
+
+        実験C9 の引数（どれも既定では従来と1行も変わらない）:
+
+        - `layer_norm=False`: 注意と全結合のあとの層正規化を外す（残差は残す）
+        - `symbol_dim`: 記号の埋め込みをこの次元にし，線形の射影（バイアス無し）で d_model へ
+          戻す。射影の重みは標準偏差 1/√symbol_dim の正規分布で，射影後の初期の大きさを
+          `Embedding(n, d_model)` と揃える
+        - `local_window`: 位置注意の層を，前後 `local_window` 個だけを混ぜる帯にする
+          （`positional_layers` の層だけに効く）
 
         原文: "A particularly important next step is to evaluate attention-based
         and Transformer-style models. **Self-attention is naturally suited to
@@ -332,8 +357,17 @@ class Models:
         if readout not in ("flatten", "mean", "cls"):
             raise ValueError(f"readout は flatten / mean / cls のいずれか: {readout}")
 
+        if local_window is not None and not positional_layers:
+            raise ValueError("local_window は positional_layers の層にだけ効く")
+
         inputs = Input(shape=(14,))
-        x = Embedding(input_dim=n_images, output_dim=d_model)(inputs)
+        if symbol_dim is None:
+            x = Embedding(input_dim=n_images, output_dim=d_model)(inputs)
+        else:
+            x = Embedding(input_dim=n_images, output_dim=symbol_dim)(inputs)
+            x = Dense(d_model, use_bias=False, name="symbol_projection",
+                      kernel_initializer=keras.initializers.RandomNormal(
+                          stddev=1.0 / np.sqrt(symbol_dim)))(x)
         length = 14
         if readout == "cls":
             x = PrependClsToken(d_model)(x)
@@ -344,17 +378,25 @@ class Models:
             # self-attention ブロック（残差 ＋ 層正規化）
             if layer_index in positional_layers:
                 attn = PositionalAttention(
-                    num_heads=num_heads, key_dim=d_model // num_heads, length=length
+                    num_heads=num_heads, key_dim=d_model // num_heads, length=length,
+                    **({"window": local_window} if local_window is not None else {}),
                 )(x)
             else:
                 attn = MultiHeadAttention(num_heads=num_heads, key_dim=d_model // num_heads)(
                     x, x
                 )
-            x = LayerNormalization(epsilon=1e-6)(Add()([x, attn]))
+            # 既定の経路は従来と同じ書き方のまま（層の作成順と自動の名前を変えない）
+            if layer_norm:
+                x = LayerNormalization(epsilon=1e-6)(Add()([x, attn]))
+            else:
+                x = Add()([x, attn])
             # 位置ごとの全結合ブロック
             ff = Dense(ff_dim, activation="relu")(x)
             ff = Dense(d_model)(ff)
-            x = LayerNormalization(epsilon=1e-6)(Add()([x, ff]))
+            if layer_norm:
+                x = LayerNormalization(epsilon=1e-6)(Add()([x, ff]))
+            else:
+                x = Add()([x, ff])
 
         if readout == "mean":
             x = GlobalAveragePooling1D()(x)
